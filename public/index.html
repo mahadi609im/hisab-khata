@@ -375,12 +375,13 @@ render();
       '<input id="lgp" type="password" maxlength="64" autocomplete="current-password" placeholder="••••••">' +
       '<div class="err" id="lgm"></div>' +
       '<button class="add" id="lgb" type="submit" style="margin-top:6px">' + (change ? "ইমেইল সেট করুন" : "ঢুকুন") + '</button></form>' +
-      (change ? '<button class="ghost" id="lgx" type="button">বাতিল</button>' : "");
+      (change ? '<button class="ghost" id="lgx" type="button">বাতিল</button>' : '<button class="ghost" id="lgr" type="button">নতুন অ্যাকাউন্ট খুলুন</button>');
     Q("#lgh").textContent = change
       ? "এই ফোনের সব হিসাব নতুন ইমেইলে সেভ হবে।"
       : "এই ইমেইল আর পাসওয়ার্ড দিয়ে ঢুকলে আপনার সব হিসাব সেভ থাকবে। যেকোনো ফোনে একই ইমেইল ও পাসওয়ার্ড দিলে হিসাব ফিরে পাবেন। নতুন হলে কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।";
     var inp = Q("#lge"), pin = Q("#lgp"), m = Q("#lgm"), b = Q("#lgb");
     inp.value = em || ""; m.textContent = msg || "";
+    if (!change) Q("#lgr").onclick = function () { stepSignup(inp.value.trim()); };
     if (change) Q("#lgx").onclick = function () { var o = Q("#lgo"); if (o) o.remove(); };
     Q("#lgf").onsubmit = function (e) {
       e.preventDefault();
@@ -397,6 +398,31 @@ render();
         }
         b.disabled = false; b.textContent = change ? "ইমেইল সেট করুন" : "ঢুকুন";
         m.textContent = x.code === 403 ? "পাসওয়ার্ড ভুল হয়েছে" : why(x.code);
+      });
+    };
+  }
+  function stepSignup(em) {
+    Q("#lgc").innerHTML = '<h2>নতুন অ্যাকাউন্ট</h2><form id="sgf" novalidate>' +
+      '<label for="sge">ইমেইল</label><input id="sge" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com">' +
+      '<label for="sgp">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="sgp" type="password" maxlength="64" autocomplete="new-password">' +
+      '<label for="sgq">পাসওয়ার্ড আবার লিখুন</label><input id="sgq" type="password" maxlength="64" autocomplete="new-password">' +
+      '<div class="err" id="lgm"></div>' +
+      '<button class="add" id="sgb" type="submit" style="margin-top:6px">অ্যাকাউন্ট খুলুন</button></form>' +
+      '<button class="ghost" id="sgx" type="button">আগে অ্যাকাউন্ট আছে? লগইন করুন</button>';
+    Q("#lgh").textContent = "নিজের ইমেইল আর পছন্দের একটা পাসওয়ার্ড দিন।";
+    Q("#sge").value = em || "";
+    Q("#sgx").onclick = function () { stepForm(false, Q("#sge").value.trim(), ""); };
+    Q("#sgf").onsubmit = function (e) {
+      e.preventDefault();
+      var e1 = Q("#sge").value.trim().toLowerCase(), p1 = Q("#sgp").value.trim(), m = Q("#lgm"), b = Q("#sgb");
+      if (!EMAIL.test(e1) || e1.length > 200) { m.textContent = "সঠিক ইমেইল লিখুন"; return; }
+      if (p1.length < 6) { m.textContent = "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"; return; }
+      if (Q("#sgq").value.trim() !== p1) { m.textContent = "পাসওয়ার্ড মেলেনি"; return; }
+      m.textContent = ""; b.disabled = true; b.textContent = "তৈরি হচ্ছে…";
+      call({ op: "login", email: e1, pin: p1, create: true }).then(function (x) {
+        if (x.code === 200 && x.data && x.data.token) return finish(false, e1, x.data.token);
+        b.disabled = false; b.textContent = "অ্যাকাউন্ট খুলুন";
+        m.textContent = x.code === 403 ? "এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন" : why(x.code);
       });
     };
   }
