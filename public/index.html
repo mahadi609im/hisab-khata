@@ -8,7 +8,7 @@
 :root{--bg:#fff;--card:#fff;--soft:#fdf4f9;--bd:#f6dcea;--tx:#2a1a23;--mu:#8a7380;--pk:#b0285f;--g:#1f8a3b;--r:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:#fff}
-body{margin:0;color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;padding:14px 16px 104px;max-width:560px;margin-inline:auto}
+body{margin:0;color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;padding:14px 16px 140px;max-width:560px;margin-inline:auto}
 .hd{position:relative;overflow:hidden;background:linear-gradient(135deg,#f06aa8 0%,#c2357f 45%,#6d1442 100%);color:#fff;border-radius:34px;padding:18px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 30px -8px #b0285f88,inset 0 1px 0 #ffffff55}
 .hd:before,.hd:after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,#ffffff40,#ffffff00 70%)}
 .hd:before{width:180px;height:180px;right:-50px;top:-80px}.hd:after{width:120px;height:120px;left:30%;bottom:-70px}
@@ -39,22 +39,16 @@ input:focus{border-color:#d93a86;box-shadow:0 0 0 4px #f06aa833;background:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd);gap:8px}
 .row:last-child{border:0}.row small{color:var(--mu);display:block}
 .del{border:0;background:#fdecee;border-radius:12px;width:36px;height:36px;font-size:16px}
-.hd small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hd h1{white-space:nowrap}
-@media(max-width:359px){body{padding-left:12px;padding-right:12px}.hd{padding:14px 12px;gap:8px;border-radius:28px}.av{width:46px;height:46px;font-size:16px;border-width:2px}.ib{width:38px;height:38px;font-size:17px;border-radius:13px}.hd h1{font-size:18px}.hd small{font-size:11px!important;letter-spacing:.5px!important}.nav button{font-size:9.5px}}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;z-index:30;display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:#fffffff2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--bd);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px -12px #b0285f44}
-.nav button{flex:1;min-width:0;border:0;background:none;padding:0;color:var(--mu);font:inherit;font-size:10.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-.nav i{font-style:normal;width:100%;max-width:46px;height:30px;border-radius:15px;display:grid;place-items:center;transition:.2s}
-.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nav span{white-space:nowrap;font-weight:500}
-.nav button:active i{transform:scale(.92)}
-.nav .on{color:var(--pk)}
-.nav .on i{background:linear-gradient(135deg,#f06aa8,#a8245b);color:#fff;box-shadow:0 8px 14px -6px #b0285faa}
-.nav .on span{font-weight:700}
+.nav{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:540px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:#ffffffee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:36px;display:flex;justify-content:space-around;padding:8px 4px 6px;box-shadow:0 16px 40px -10px #b0285f66}
+.nav button{border:0;background:none;color:var(--pk);font:inherit;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:4px;width:20%}
+.nav i{font-style:normal;width:54px;height:54px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:23px;font-weight:700;transition:.25s}
+.nav .on i{background:linear-gradient(135deg,#f06aa8,#a8245b);color:#fff;transform:translateY(-14px) scale(1.06);box-shadow:0 12px 20px -6px #b0285faa}
+.nav .on span{transform:translateY(-14px);font-weight:700}
 .empty{color:var(--mu);text-align:center;padding:14px}
 .seg button.op4{min-width:0;padding:14px 2px;font-size:15px}
 .dn input{flex:1;margin:0 8px;text-align:center;font-weight:700;color:var(--pk)}
 </style></head><body>
-<div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1><small style="color:#000;font-weight:800;display:block;margin-top:2px;font-size:13px;letter-spacing:1px;white-space:nowrap;opacity:1">MS ELECTRIC</small></div>
+<div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1><small style="color:#000;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div>
 <button class="ib" id="prof" title="প্রোফাইল" aria-label="প্রোফাইল">👤</button><button class="ib" id="dl" title="ব্যাকআপ ডাউনলোড">💾</button></div>
 <div id="app"></div>
 <div class="nav" id="nav"></div>
@@ -72,14 +66,13 @@ var NAMES={bkash:'বিকাশ',nagad:'নগদ',recharge:'রিচার�
 var mode={profit:1},bkind='got',draft={};
 var inMonth=function(t){var d=t.date.split('-');return +d[0]===Y&&+d[1]-1===M};
 function sum(type,kind,f){return S.tx.filter(function(t){return inMonth(t)&&t.kind===kind&&(!type||t.type===type)}).reduce(function(a,t){return a+(+t[f]||0)},0)}
-var TABS=[['home','⌂','হোম'],['bkash','বি','বিকাশ'],['nagad','ন','নগদ'],['recharge','রি','রিচার্জ'],['op','অ','অপারেটর'],['day','দৈ','দৈনিক'],['baki','বা','বাকি']];
-var ICO={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',bkash:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>',nagad:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',recharge:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12.8 8l-2.3 4h3l-2.3 4"/>',op:'<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>',day:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',baki:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19"/><path d="M9 8h6M9 12h4"/>'};
-function nav(){$('#nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-t="'+t[0]+'" aria-label="'+t[2]+'"><i><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[t[0]]+'</svg></i><span>'+t[2]+'</span></button>'}).join('')}
+var TABS=[['home','⌂','হোম'],['bkash','বি','বিকাশ'],['nagad','ন','নগদ'],['recharge','রি','রিচার্জ'],['baki','বা','বাকি']];
+function nav(){$('#nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-t="'+t[0]+'"><i>'+t[1]+'</i><span>'+t[2]+'</span></button>'}).join('')}
 $('#nav').onclick=function(e){var b=e.target.closest('button');if(b){tab=b.dataset.t;draft={};render();scrollTo(0,0)}};
 function monthBar(){return '<div class="mn"><button data-m="-1">‹</button><b>'+MN[M]+' '+bn(Y).replace(/,/g,'')+'</b><button data-m="1">›</button></div>'}
 function render(){
 nav();var h='',a=$('#app');
-if(tab==='baki'){h=bakiView()}else if(tab==='day'){h=dayView()}else{h=monthBar()+(tab==='home'?homeView():tab==='op'?opView():txView(tab))}
+if(tab==='baki'){h=bakiView()}else if(tab==='day'){h=dayView()}else{h=monthBar()+(tab==='home'?goBtns()+homeView():tab==='op'?opView():txView(tab))}
 a.innerHTML=h;
 a.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M+=+b.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}});
 a.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){keep();mode.profit=b.dataset.k==='p'?1:0;render()}});
@@ -89,6 +82,7 @@ var f=$('#addbtn');if(f)f.onclick=add;
 a.querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){keep();opSel=b.dataset.op;if(opSel==='ot')delete draft.s;render()}});
 a.querySelectorAll('[data-hc]').forEach(function(b){b.onclick=function(){keep();hcSel=+b.dataset.hc;render()}});
 a.querySelectorAll('[data-dd]').forEach(function(b){b.onclick=function(){dayDate=shiftDay(dayDate,+b.dataset.dd);draft={};render()}});
+a.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){tab=b.dataset.go;draft={};render();scrollTo(0,0)}});
 var dd=$('#dd');if(dd)dd.onchange=function(){if(dd.value){dayDate=dd.value;draft={};render()}};
 if(tab==='op'){var si=$('#s'),ri=$('#r');if(si&&ri){si.oninput=ri.oninput=opPrev}}
 }
@@ -127,6 +121,7 @@ var HC=['বাজার','বাসা ভাড়া','বিল','অন্�
 function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function shiftDay(s,n){var p=s.split('-');return isoOf(new Date(+p[0],+p[1]-1,+p[2]+n))}
 function lastRate(k){var l=S.tx.filter(function(x){return x.type==='op'&&x.op===k&&x.rate}).sort(function(a,b){return b.id-a.id});return l.length?l[0].rate:''}
+function goBtns(){return '<div class="card"><div class="seg" style="margin:0"><button data-go="op">📶 অপারেটর হিসাব</button><button data-go="day">📅 দৈনিক হিসাব</button></div></div>'}
 function opPrev(){var s=parseFloat($('#s').value)||0,r=parseFloat($('#r').value)||0,e=$('#pvb');if(e)e.textContent=tk(Math.round(s*r)/100)}
 function opView(){
 var L=S.tx.filter(function(x){return x.type==='op'&&inMonth(x)}).sort(function(a,b){return b.date<a.date?-1:b.date>a.date?1:b.id-a.id}),per={},ts=0,tp=0;
@@ -229,18 +224,6 @@ render();
   var ACC = "", TOK = "", OLDPIN = "", T = null, busy = false, gen = 0;
   try { ACC = localStorage.getItem(AK) || ""; TOK = localStorage.getItem(TK) || ""; OLDPIN = localStorage.getItem(PK) || ""; } catch (e) {}
 
-  /* PREVIEW MODE: when there is no Cloudflare Worker behind /api/data (editor preview, file://, plain static host),
-     login works on this browser only, so the site can be seen and tested. On the real Cloudflare site
-     (pages.dev / workers.dev) and inside the Android app this never turns on. If you use your own domain,
-     add it to REAL_HOSTS below. */
-  var LOCALTOK = "local-preview", REAL_HOSTS = [];
-  function noServer(x) {
-    if (window.V111) return false;
-    var h = location.hostname;
-    if (/(^|\.)(pages|workers)\.dev$/.test(h) || REAL_HOSTS.indexOf(h) > -1) return false;
-    return x.code === 0 || (x.data === null && (x.code === 404 || x.code === 405 || x.code === 501 || x.code === 200));
-  }
-
   /* ---------- buttons at the top ---------- */
   Q("#prof").onclick = function () { openPanel(); };
   if (typeof B.save === "function") Q("#dl").onclick = function () { try { B.save("hisab-khata-backup.json", backup()); } catch (e) {} };
@@ -297,7 +280,6 @@ render();
   }
   function state() {
     var c = cloud(), m = mk() || { mod: 0, sync: 0 };
-    if (TOK === LOCALTOK) return { cls: "wait", text: "প্রিভিউ মোড: হিসাব শুধু এই ব্রাউজারে সেভ হচ্ছে" };
     if (c.err) return { cls: "err", text: c.err };
     if (m.mod > m.sync) return { cls: "wait", text: "সেভ বাকি, একটু পরে হবে" };
     if (!c.saved && !(S.tx.length || S.baki.length)) return { cls: "ok", text: "এখনো কোনো হিসাব যোগ হয়নি" };
@@ -311,11 +293,75 @@ render();
     if (p2) { p2.textContent = s.text; p2.className = s.cls; }
   }
 
+  /* ---------- PREVIEW MODE: a fake server for preview / local testing ----------
+     Cloudflare (/api/data, APP_KEY, KV) does not exist in a preview, so login failed there.
+     In preview the app now uses this small fake server inside the browser instead.
+     On your real site nothing changes: the real Cloudflare Worker is used.
+     To force it anywhere (for example a Cloudflare preview URL), open the page with ?demo=1 */
+  var PREVIEW = false;
+  try {
+    PREVIEW = !window.V111 && (
+      /^(file|about|blob|data):$/.test(location.protocol) ||
+      /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ||
+      /(^|\.)(claude\.ai|claudeusercontent\.com)$/.test(location.hostname) ||
+      /[?&]demo=1(&|$)/.test(location.search));
+  } catch (e) {}
+  if (PREVIEW) {
+    try {
+      var bd = document.createElement("div");
+      bd.textContent = "প্রিভিউ মোড: ডেটা শুধু এই ব্রাউজারে থাকে";
+      bd.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;background:#fff3cd;color:#7a5200;border:1px solid #ffe08a;border-radius:12px;padding:4px 10px;font-size:12px;pointer-events:none";
+      document.body.appendChild(bd);
+    } catch (e) {}
+  }
+  var DK = "msk:demo", DMEM = {};
+  function dbGet() { try { var v = localStorage.getItem(DK); return v ? JSON.parse(v) : DMEM; } catch (e) { return DMEM; } }
+  function dbSet(d) { DMEM = d; try { localStorage.setItem(DK, JSON.stringify(d)); } catch (e) {} }
+  function rnd() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  function mock(b) {
+    return new Promise(function (res) {
+      setTimeout(function () {
+        var db = dbGet(), a = db[b.email];
+        function out(code, data) { res({ code: code, data: data || null }); }
+        function authed() { return a && (b.token ? b.token === a.token : b.pin === a.pin); }
+        if (b.op === "login") {
+          if (!a) {
+            if (b.create && String(b.pin || "").length >= 6) {
+              db[b.email] = { pin: b.pin, token: rnd(), ts: 0, payload: null };
+              dbSet(db); return out(200, { token: db[b.email].token });
+            }
+            return out(404);
+          }
+          if (a.pin !== b.pin) return out(403);
+          a.token = a.token || rnd(); dbSet(db);
+          return out(200, { token: a.token });
+        }
+        if (!a) return out(404);
+        if (!authed()) return out(403);
+        if (b.op === "get") {
+          if (!a.payload) return out(404);
+          return out(200, { ts: a.ts, payload: a.payload });
+        }
+        if (b.op === "put") {
+          a.ts = b.ts; a.payload = b.payload; dbSet(db);
+          return out(200, { ok: true, ts: b.ts });
+        }
+        if (b.op === "passwd") {
+          if (String(b.newpin || "").length < 6) return out(400);
+          a.pin = b.newpin; a.token = rnd(); dbSet(db);
+          return out(200, { token: a.token });
+        }
+        out(400);
+      }, 250);
+    });
+  }
+
   /* ---------- talking to the Worker ---------- */
   function call(body, ms) {
     var c = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (c) c.abort(); }, ms || 8000);
     if (!body.pin && !body.token) { if (TOK) body.token = TOK; else body.pin = OLDPIN; }
+    if (PREVIEW) { clearTimeout(t); return mock(body); }
     return fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -387,7 +433,6 @@ render();
   function sync() {
     clearTimeout(T); T = null;
     if (!ACC || (!TOK && !OLDPIN) || busy) return;
-    if (TOK === LOCALTOK) { setCloud({ err: "" }); return; }
     if (!TOK) return upgrade();
     busy = true;
     var g = gen;
@@ -447,7 +492,7 @@ render();
     var o = Q("#lgo"); if (o) o.remove();
     o = document.createElement("div"); o.id = "lgo"; o.className = "ov";
     o.innerHTML = '<div class="in"><div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1>' +
-      '<small style="color:#000;font-weight:800;display:block;margin-top:2px;font-size:13px;letter-spacing:1px;white-space:nowrap;opacity:1">MS ELECTRIC</small></div></div>' +
+      '<small style="color:#000;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div></div>' +
       '<div class="card" id="lgc" style="margin-top:18px"></div><p class="hint" id="lgh"></p></div>';
     document.body.appendChild(o);
     stepForm(change, change ? "" : ACC, msg || "");
@@ -476,7 +521,6 @@ render();
       if (p1.length < 4) { m.textContent = "পাসওয়ার্ড দিন"; return; }
       m.textContent = ""; b.disabled = true; b.textContent = "যাচাই হচ্ছে…";
       call({ op: "login", email: e1, pin: p1 }).then(function (x) {
-        if (noServer(x)) return finish(change, e1, LOCALTOK);
         if (x.code === 200 && x.data && x.data.token) return finish(change, e1, x.data.token);
         if (x.code === 404) {
           if (p1.length >= 6) return stepNew(change, e1, p1);
@@ -507,7 +551,6 @@ render();
       if (Q("#sgq").value.trim() !== p1) { m.textContent = "পাসওয়ার্ড মেলেনি"; return; }
       m.textContent = ""; b.disabled = true; b.textContent = "তৈরি হচ্ছে…";
       call({ op: "login", email: e1, pin: p1, create: true }).then(function (x) {
-        if (noServer(x)) return finish(false, e1, LOCALTOK);
         if (x.code === 200 && x.data && x.data.token) return finish(false, e1, x.data.token);
         b.disabled = false; b.textContent = "অ্যাকাউন্ট খুলুন";
         m.textContent = x.code === 403 ? "এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন" : why(x.code);
@@ -530,7 +573,6 @@ render();
       if (Q("#lgq").value.trim() !== pn) { m.textContent = "পাসওয়ার্ড মেলেনি"; return; }
       m.textContent = ""; y.disabled = true; y.textContent = "তৈরি হচ্ছে…";
       call({ op: "login", email: em, pin: pn, create: true }).then(function (x) {
-        if (noServer(x)) return finish(change, em, LOCALTOK);
         if (x.code === 200 && x.data && x.data.token) return finish(change, em, x.data.token);
         y.disabled = false; y.textContent = "নতুন খাতা শুরু করুন";
         m.textContent = x.code === 403 ? "পাসওয়ার্ড ভুল হয়েছে" : why(x.code);
