@@ -8,6 +8,6 @@
     "run_worker_first": ["/api/*"]
   },
   "kv_namespaces": [
-    { "binding": "DATA", "id": "7e13cadc61e646c185f5b741dddef173" }
+    { "binding": "DATA", "id": "aa2566ebd8fa4251af6cd5c9a3359394" }
   ]
 }
