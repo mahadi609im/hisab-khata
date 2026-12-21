@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>হিসাব খাতা</title>
+<meta name="claude:search" content="হিসাব খাতা: বিকাশ, নগদ, রিচার্জ ও বাকির হিসাব রাখার মোবাইল অ্যাপ। মাসিক লাভ, খরচ ও নিট লাভ দেখা যায়। গোলাপি রঙের ডিজাইন, ফোনে সেভ হয়।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b0285f">
+<style>
+:root{--bg:#fff;--card:#fff;--soft:#fdf4f9;--bd:#f6dcea;--tx:#2a1a23;--mu:#8a7380;--pk:#b0285f;--g:#1f8a3b;--r:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:#fff}
+body{margin:0;color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;padding:14px 16px 140px;max-width:560px;margin-inline:auto}
+.hd{position:relative;overflow:hidden;background:linear-gradient(135deg,#f06aa8 0%,#c2357f 45%,#6d1442 100%);color:#fff;border-radius:34px;padding:18px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 30px -8px #b0285f88,inset 0 1px 0 #ffffff55}
+.hd:before,.hd:after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,#ffffff40,#ffffff00 70%)}
+.hd:before{width:180px;height:180px;right:-50px;top:-80px}.hd:after{width:120px;height:120px;left:30%;bottom:-70px}
+.av{position:relative;z-index:1;width:60px;height:60px;border-radius:50%;background:conic-gradient(from 200deg,#ff7a59,#e0312b,#ffb347,#ff7a59);border:3px solid #ffffffaa;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;box-shadow:0 6px 14px #0004;text-shadow:0 1px 3px #0006}
+.hd .t{position:relative;z-index:1;flex:1;min-width:0}.hd h1{margin:0;font-size:21px;letter-spacing:.2px;text-shadow:0 2px 6px #0003}.hd small{font-size:13px;opacity:.92}
+.ib{position:relative;z-index:1;width:46px;height:46px;border-radius:16px;border:1px solid #ffffff66;background:#ffffff2e;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:21px;color:#fff;cursor:pointer;transition:.15s}.ib:active{transform:scale(.92)}
+.mn{display:flex;align-items:center;justify-content:space-between;margin:18px 0 14px}
+.mn b{font-size:23px;background:linear-gradient(135deg,#d93a86,#7a1a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mn button{width:50px;height:46px;border-radius:17px;border:1px solid var(--bd);background:#fff;color:var(--pk);font-size:22px;box-shadow:0 6px 14px -6px #b0285f44}
+.card{background:#fff;border:1px solid var(--bd);border-radius:28px;padding:16px;margin-bottom:16px;box-shadow:0 14px 30px -18px #b0285f66}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.st{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff,#fdf1f8);border:1px solid var(--bd);border-radius:22px;padding:14px 14px 14px 18px}
+.st:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(#f06aa8,#8a2147)}
+.st span{color:var(--mu);font-size:14px;display:block}.st b{font-size:25px;display:block;margin-top:6px;font-weight:700}
+.g{color:var(--g)}.r{color:var(--r)}.pk{color:var(--pk)}
+h2{margin:0 0 14px;font-size:20px;background:linear-gradient(135deg,#d93a86,#7a1a4a);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.chart{display:flex;align-items:flex-end;gap:8px;height:190px;border-bottom:2px solid var(--bd);padding-top:20px;background:repeating-linear-gradient(#0000 0 37px,#f6dcea66 37px 38px)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;font-weight:600;color:var(--mu)}
+.bar{width:68%;border-radius:10px 10px 2px 2px;min-height:0;box-shadow:0 6px 12px -4px #0003}
+.lb{display:flex;gap:8px}.lb span{flex:1;text-align:center;font-size:12px;color:var(--mu);padding-top:8px}
+.seg{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{flex:1;min-width:30%;padding:14px 6px;border-radius:18px;border:1px solid var(--bd);background:#fff;color:var(--tx);font:inherit;font-size:16px;transition:.15s}
+.seg button.on{background:linear-gradient(135deg,#f06aa8,#a8245b);color:#fff;border-color:transparent;box-shadow:0 10px 18px -8px #b0285faa}
+label{display:block;color:var(--mu);margin:12px 0 6px;font-size:15px}
+input{width:100%;padding:15px;border-radius:17px;border:1px solid var(--bd);background:#fdf6fa;color:var(--tx);font:inherit;font-size:17px;outline:0;transition:.15s}
+input:focus{border-color:#d93a86;box-shadow:0 0 0 4px #f06aa833;background:#fff}
+.add{width:100%;margin-top:20px;padding:17px;border:0;border-radius:22px;background:linear-gradient(135deg,#f06aa8,#b0285f 55%,#7a1a4a);color:#fff;font:inherit;font-weight:700;font-size:18px;box-shadow:0 14px 24px -10px #b0285faa,inset 0 1px 0 #ffffff55;transition:.15s}.add:active{transform:scale(.97)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd);gap:8px}
+.row:last-child{border:0}.row small{color:var(--mu);display:block}
+.del{border:0;background:#fdecee;border-radius:12px;width:36px;height:36px;font-size:16px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:540px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:#ffffffee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:36px;display:flex;justify-content:space-around;padding:8px 4px 6px;box-shadow:0 16px 40px -10px #b0285f66}
+.nav button{border:0;background:none;color:var(--pk);font:inherit;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:4px;width:20%}
+.nav i{font-style:normal;width:54px;height:54px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:23px;font-weight:700;transition:.25s}
+.nav .on i{background:linear-gradient(135deg,#f06aa8,#a8245b);color:#fff;transform:translateY(-14px) scale(1.06);box-shadow:0 12px 20px -6px #b0285faa}
+.nav .on span{transform:translateY(-14px);font-weight:700}
+.empty{color:var(--mu);text-align:center;padding:14px}
+</style></head><body>
+<div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1><small style="color:#000;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div>
+<button class="ib" id="mail" title="ব্যাকআপ পাঠান">✉️</button><button class="ib" id="dl" title="ব্যাকআপ ডাউনলোড">💾</button></div>
+<div id="app"></div>
+<div class="nav" id="nav"></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var S={tx:[],baki:[]};
+try{var raw=localStorage.getItem('msk');if(raw)S=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem('msk',JSON.stringify(S))}catch(e){}}
+var bn=function(n){return Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2})};
+var tk=function(n){return '৳ '+bn(n)};
+var MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+var today=new Date(),Y=today.getFullYear(),M=today.getMonth(),tab='home';
+var iso=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+var NAMES={bkash:'বিকাশ',nagad:'নগদ',recharge:'রিচার্জ'};
+var mode={profit:1},bkind='got',draft={};
+var inMonth=function(t){var d=t.date.split('-');return +d[0]===Y&&+d[1]-1===M};
+function sum(type,kind,f){return S.tx.filter(function(t){return inMonth(t)&&t.kind===kind&&(!type||t.type===type)}).reduce(function(a,t){return a+(+t[f]||0)},0)}
+var TABS=[['home','⌂','হোম'],['bkash','বি','বিকাশ'],['nagad','ন','নগদ'],['recharge','রি','রিচার্জ'],['baki','বা','বাকি']];
+function nav(){$('#nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-t="'+t[0]+'"><i>'+t[1]+'</i><span>'+t[2]+'</span></button>'}).join('')}
+$('#nav').onclick=function(e){var b=e.target.closest('button');if(b){tab=b.dataset.t;draft={};render();scrollTo(0,0)}};
+function monthBar(){return '<div class="mn"><button data-m="-1">‹</button><b>'+MN[M]+' '+bn(Y).replace(/,/g,'')+'</b><button data-m="1">›</button></div>'}
+function render(){
+nav();var h='',a=$('#app');
+if(tab==='baki'){h=bakiView()}else{h=monthBar()+(tab==='home'?homeView():txView(tab))}
+a.innerHTML=h;
+a.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M+=+b.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}});
+a.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){keep();mode.profit=b.dataset.k==='p'?1:0;render()}});
+a.querySelectorAll('[data-bk]').forEach(function(b){b.onclick=function(){keep();bkind=b.dataset.bk;render()}});
+a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('মুছে ফেলবেন?'))return;var id=+b.dataset.id;if(b.dataset.del==='tx')S.tx=S.tx.filter(function(x){return x.id!==id});else S.baki=S.baki.filter(function(x){return x.id!==id});save();render()}});
+var f=$('#addbtn');if(f)f.onclick=add;
+}
+function keep(){['d','s','a','n','z'].forEach(function(i){var e=$('#'+i);if(e)draft[i]=e.value})}
+function homeView(){
+var sale=sum(0,'profit','sale'),pr=sum(0,'profit','amt'),ex=sum(0,'expense','amt');
+var cats=[];['bkash','nagad','recharge'].forEach(function(t){cats.push([NAMES[t],sum(t,'profit','amt'),'#7c3aed'])});cats.push(['মোট খরচ',ex,'#e11d48']);
+var mx=Math.max.apply(null,cats.map(function(c){return c[1]}).concat([1]));
+return '<div class="card"><div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(sale)+'</b></div><div class="st"><span>মোট লাভ</span><b class="g">'+tk(pr)+'</b></div><div class="st"><span>মোট খরচ</span><b class="r">'+tk(ex)+'</b></div><div class="st"><span>বাকি</span><b class="pk">'+tk((function(){var m=balances(),t=0;for(var k in m)if(m[k]>0)t+=m[k];return t})())+'</b></div></div></div>'+
+'<div class="card"><h2>মাসিক লাভ ও খরচের চার্ট</h2><div class="chart">'+cats.map(function(c){return '<div class="col">'+(c[1]?bn(c[1]):'')+'<div class="bar" style="height:'+(c[1]/mx*85)+'%;background:'+c[2]+'"></div></div>'}).join('')+'</div><div class="lb">'+cats.map(function(c){return '<span>'+c[0]+'</span>'}).join('')+'</div></div>'}
+function txView(t){
+var p=sum(t,'profit','amt'),e=sum(t,'expense','amt'),sl=sum(t,'profit','sale'),L=mode.profit;
+var list=S.tx.filter(function(x){return x.type===t&&inMonth(x)}).sort(function(a,b){return b.date<a.date?-1:1});
+return '<div class="card"><h2>'+NAMES[t]+'</h2><div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(sl)+'</b></div><div class="st"><span>লাভ</span><b class="g">'+tk(p)+'</b></div><div class="st"><span>খরচ</span><b class="r">'+tk(e)+'</b></div><div class="st"><span>নিট লাভ</span><b class="'+(p-e<0?'r':'g')+'">'+tk(p-e)+'</b></div></div></div>'+
+'<div class="card"><div class="seg"><button data-k="p" class="'+(L?'on':'')+'">➕ লাভ</button><button data-k="e" class="'+(L?'':'on')+'">➖ খরচ</button></div>'+
+'<label>তারিখ</label><input type="date" id="d" value="'+(draft.d||iso())+'">'+
+(L?'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+(draft.s||'')+'" placeholder="0">':'')+
+'<label>'+(L?'লাভ (টাকা)':'খরচ (টাকা)')+'</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'" placeholder="0">'+
+'<button class="add" id="addbtn">যোগ করুন</button></div>'+
+'<div class="card"><h2>এই মাসের তালিকা</h2>'+(list.length?list.map(function(x){return '<div class="row"><div><b class="'+(x.kind==='profit'?'g':'r')+'">'+(x.kind==='profit'?'লাভ ':'খরচ ')+tk(x.amt)+'</b><small>'+x.date+(x.sale?' · বিক্রয় '+tk(x.sale):'')+(x.note?' · '+esc(x.note):'')+'</small></div><button class="del" data-del="tx" data-id="'+x.id+'">🗑</button></div>'}).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var BK={gave:'বাকি দিলাম',got:'টাকা পেলাম',took:'বাকি নিলাম',paid:'টাকা দিলাম'};
+function balances(){var m={};S.baki.forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
+function bakiView(){
+var m=balances(),get=0,give=0;for(var k in m){if(m[k]>0)get+=m[k];else give-=m[k]}
+var names=Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001});
+var list=S.baki.slice().sort(function(a,b){return b.id-a.id}).slice(0,30);
+return '<div class="card"><div class="grid"><div class="st"><span>আমি পাবো</span><b class="g">'+tk(get)+'</b></div><div class="st"><span>আমি দেবো</span><b class="r">'+tk(give)+'</b></div></div></div>'+
+'<div class="card"><div class="seg">'+['gave','got','took','paid'].map(function(k){return '<button data-bk="'+k+'" class="'+(bkind===k?'on':'')+'">'+BK[k]+'</button>'}).join('')+'</div>'+
+'<label>তারিখ</label><input type="date" id="d" value="'+(draft.d||iso())+'"><label>নাম</label><input id="z" value="'+(draft.z||'')+'"><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
+'<button class="add" id="addbtn">যোগ করুন</button></div>'+
+'<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.map(function(k){return '<div class="row"><b>'+esc(k)+'</b><b class="'+(m[k]>0?'g':'r')+'">'+(m[k]>0?'পাবো ':'দেবো ')+tk(Math.abs(m[k]))+'</b></div>'}).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'+
+'<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(function(x){return '<div class="row"><div><b>'+esc(x.name)+'</b><small>'+BK[x.kind]+' · '+x.date+'</small></div><b>'+tk(x.amt)+'</b><button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'}).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
+function add(){
+var d=$('#d').value||iso(),a=parseFloat($('#a').value);
+if(!(a>0)){alert('টাকার পরিমাণ দিন');return}
+if(tab==='baki'){var nm=$('#z').value.trim();if(!nm){alert('নাম দিন');return}S.baki.push({id:Date.now(),kind:bkind,date:d,name:nm,amt:a})}
+else{var s=$('#s');S.tx.push({id:Date.now(),type:tab,kind:mode.profit?'profit':'expense',date:d,sale:s?(parseFloat(s.value)||0):0,amt:a,note:''});var p=d.split('-');Y=+p[0];M=+p[1]-1}
+save();draft={};render()}
+function backup(){return JSON.stringify(S)}
+$('#dl').onclick=function(){var b=new Blob([backup()],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='hisab-khata-backup.json';l.click()};
+$('#mail').onclick=function(){var t=backup();if(navigator.share){navigator.share({title:'Ms হিসাব খাতা ব্যাকআপ',text:t}).catch(function(){})}else location.href='mailto:?subject='+encodeURIComponent('Ms হিসাব খাতা ব্যাকআপ')+'&body='+encodeURIComponent(t)};
+try{var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#b0285f'/><text x='96' y='122' font-size='84' font-family='sans-serif' font-weight='800' fill='#fff' text-anchor='middle'>MS</text></svg>";
+var ic='data:image/svg+xml,'+encodeURIComponent(svg);
+var l=document.createElement('link');l.rel='icon';l.href=ic;document.head.appendChild(l);
+var mf=new Blob([JSON.stringify({name:'Ms হিসাব খাতা',short_name:'হিসাব খাতা',display:'standalone',start_url:location.href.split('#')[0],background_color:'#ffffff',theme_color:'#b0285f',icons:[{src:ic,sizes:'192x192',type:'image/svg+xml',purpose:'any'}]})],{type:'application/manifest+json'});
+var m2=document.createElement('link');m2.rel='manifest';m2.href=URL.createObjectURL(mf);document.head.appendChild(m2)}catch(e){}
+render();
+</script>
+<script>
+/* ===== Android app bridge + Cloudflare cloud sync =====
+   Added on top of the original app. The original code above is not edited.
+   It only runs inside the Android app, which provides window.V111 (see MainActivity.java).
+   In a normal browser nothing here runs, and data stays on the phone (localStorage) as before.
+   The sync is invisible: no new screen, button or text. */
+(function () {
+  "use strict";
+  var B = window.V111;
+  if (!B) return;
+
+  /* 1. backup buttons: WebView cannot download a blob or use navigator.share, so Android does it */
+  try {
+    var mb = document.getElementById("mail"), db = document.getElementById("dl");
+    if (mb && typeof B.share === "function") mb.onclick = function () { try { B.share(backup()); } catch (e) {} };
+    if (db && typeof B.save === "function") db.onclick = function () { try { B.save("hisab-khata-backup.json", backup()); } catch (e) {} };
+  } catch (e) {}
+
+  /* 2. cloud sync (Cloudflare Worker + KV) */
+  var KEY = "";
+  try { KEY = String(B.key ? B.key() : ""); } catch (e) {}
+  if (!KEY || !window.fetch) return;
+
+  var API = "/api/data", MK = "msk:sync", PRE = "msk:pre", T = null, busy = false;
+
+  function mk() { try { return JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) { return null; } }
+  function setMk(m) { try { localStorage.setItem(MK, JSON.stringify(m)); } catch (e) {} }
+  function hasLocal() { try { return localStorage.getItem("msk") !== null; } catch (e) { return false; } }
+  function ok(p) { return p && Array.isArray(p.tx) && Array.isArray(p.baki); }
+
+  function req(body, ms) {
+    var c = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (c) c.abort(); }, ms || 8000);
+    return fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-App-Key": KEY },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: c ? c.signal : undefined
+    }).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+
+  /* cb("ok", remote) | cb("none") | cb("fail") */
+  function pull(cb) {
+    req({ op: "get" }).then(function (r) {
+      if (r.status === 404) return cb("none");
+      if (!r.ok) return cb("fail");
+      return r.json().then(function (j) {
+        if (j && typeof j.ts === "number" && ok(j.payload)) cb("ok", j); else cb("fail");
+      }, function () { cb("fail"); });
+    }, function () { cb("fail"); });
+  }
+
+  function store() { try { localStorage.setItem("msk", JSON.stringify(S)); return true; } catch (e) { return false; } }
+  function redraw() { try { keep(); } catch (e) {} render(); }
+
+  /* use the server copy on this phone (the old local copy is kept once in msk:pre) */
+  function apply(r) {
+    var p = r.payload;
+    try {
+      var old = localStorage.getItem("msk");
+      if (old) localStorage.setItem(PRE, old);
+      S = { tx: p.tx, baki: p.baki };
+      if (!store()) return false;
+      setMk({ mod: r.ts, sync: r.ts });
+      redraw();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function union(a, b) {
+    var seen = {}, out = [];
+    (a || []).concat(b || []).forEach(function (x) {
+      if (x && x.id != null && !seen[x.id]) { seen[x.id] = 1; out.push(x); }
+    });
+    return out;
+  }
+
+  /* both this phone and the server changed since the last sync: keep everything from both */
+  function merge(r) {
+    var old = localStorage.getItem("msk");
+    if (old) { try { localStorage.setItem(PRE, old); } catch (e) {} }
+    S = { tx: union(S.tx, r.payload.tx), baki: union(S.baki, r.payload.baki) };
+    store();
+    setMk({ mod: Date.now(), sync: r.ts });
+    redraw();
+  }
+
+  function push() {
+    var m = mk() || { mod: Date.now(), sync: 0 }, sent = m.mod || Date.now();
+    req({ op: "put", ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki } }, 15000).then(function (x) {
+      if (x.status === 409) { busy = false; setTimeout(sync, 500); return; }
+      if (!x.ok) { busy = false; return; }
+      var n = mk() || { mod: sent, sync: 0 };
+      n.sync = sent; setMk(n); busy = false;
+      if (n.mod > n.sync) later();
+    }, function () { busy = false; });
+  }
+
+  function sync() {
+    clearTimeout(T); T = null;
+    if (busy) return;
+    busy = true;
+    if (!mk()) setMk({ mod: hasLocal() ? Date.now() : 0, sync: 0 });
+    pull(function (st, r) {
+      if (st === "fail") { busy = false; return; }
+      var m = mk() || { mod: 0, sync: 0 }, dirty = m.mod > m.sync;
+      if (st === "ok") {
+        var newer = r.ts > m.sync;
+        if (newer && !dirty) { apply(r); busy = false; return; }
+        if (newer && dirty) { merge(r); push(); return; }
+        if (!dirty) { busy = false; return; }
+      } else if (!dirty) { busy = false; return; }
+      push();
+    });
+  }
+
+  function later() { clearTimeout(T); T = setTimeout(sync, 3000); }
+
+  /* every save in the app marks this phone as changed, then uploads a moment later */
+  var origSave = window.save;
+  window.save = function () {
+    var r = origSave.apply(this, arguments);
+    try { var m = mk() || { mod: 0, sync: 0 }; m.mod = Date.now(); setMk(m); later(); } catch (e) {}
+    return r;
+  };
+
+  document.addEventListener("visibilitychange", function () { sync(); });
+  window.addEventListener("online", function () { sync(); });
+  setInterval(function () { var m = mk(); if (!m || m.mod > m.sync) sync(); }, 30000);
+  setTimeout(sync, 800);
+})();
+</script>
+</body></html>
