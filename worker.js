@@ -1,14 +1,17 @@
 /* Hisab Khata: Cloudflare Worker.
-   - POST /api/data  -> login + saves / loads one account's data in KV (account = email + 4 digit PIN)
+   - POST /api/data  -> login + saves / loads one account's data in KV (account = email + password)
    - everything else -> your normal site files (static assets in ./public)
-   Only the Android app can use /api/data: it must send the header X-App-Key
-   that matches the APP_KEY secret set on this Worker.
-   KV keys:  p:<email> = PIN hash   u:<email> = data   b:<day>:<email> = daily safety copy   f:<email> = wrong PIN counter */
+   The website and the Android app both use /api/data. After login the client keeps a token, not the password.
+   The APP_KEY secret is only used on the server (mixed into hashes and tokens). Do not change it,
+   or existing passwords stop working.
+   KV keys:  p:<email> = password hash   u:<email> = data   b:<day>:<email> = daily safety copy
+             f:<email> = wrong tries (15 min)   d:<day>:<email> = wrong tries (that day) */
 const MAX_BYTES = 2000000;
-const MAX_FAILS = 8;          /* wrong PINs allowed ... */
+const MAX_FAILS = 8;          /* wrong passwords allowed ... */
 const LOCK_SECONDS = 900;     /* ... within 15 minutes */
+const MAX_DAY_FAILS = 30;     /* ... and per day */
+const NEW_MIN = 6;            /* new passwords; old 4 digit PINs still log in */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PIN = /^\d{4}$/;
 const H = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
 
@@ -29,7 +32,9 @@ export default {
     if (url.pathname === "/api/data") {
       if (request.method !== "POST") return out({ error: "method" }, 405);
       if (!env.DATA) return out({ error: "KV binding DATA is missing" }, 500);
-      if (!env.APP_KEY || !same(request.headers.get("X-App-Key") || "", String(env.APP_KEY))) return out({ error: "unauthorized" }, 401);
+      if (!env.APP_KEY) return out({ error: "APP_KEY secret is missing" }, 503);
+      const pepper = String(env.APP_KEY);
+      const tokenFor = (email, stored) => hash("token:" + email, stored, pepper);
       const text = await request.text();
       if (text.length > MAX_BYTES) return out({ error: "too large" }, 413);
       let b;
@@ -37,27 +42,44 @@ export default {
       const email = String((b && b.email) || "").trim().toLowerCase();
       if (!EMAIL.test(email) || email.length > 200) return out({ error: "bad email" }, 400);
       const pin = String((b && b.pin) || "");
-      if (!PIN.test(pin)) return out({ error: "bad pin" }, 400);
+      const token = String((b && b.token) || "");
+      let stored = await env.DATA.get("p:" + email);
 
-      /* PIN check: too many wrong tries lock the account for a while */
-      const fk = "f:" + email;
-      const fails = parseInt((await env.DATA.get(fk)) || "0", 10) || 0;
-      if (fails >= MAX_FAILS) return out({ error: "locked" }, 429);
-      const stored = await env.DATA.get("p:" + email);
-      if (stored === null) {
-        if (b.op === "login" && b.create === true) {          /* start a new account */
-          await env.DATA.put("p:" + email, await hash(email, pin, String(env.APP_KEY)));
-          return out({ ok: true, created: true });
+      if (token && b.op !== "login" && b.op !== "passwd") {
+        /* already logged in: the token stops working when the password changes */
+        if (stored === null || !same(token, await tokenFor(email, stored))) return out({ error: "session" }, 403);
+      } else {
+        if (pin.length < 4 || pin.length > 64) return out({ error: "bad password" }, 400);
+        /* too many wrong tries lock password login for a while */
+        const fk = "f:" + email, dk = "d:" + new Date().toISOString().slice(0, 10) + ":" + email;
+        const fails = parseInt((await env.DATA.get(fk)) || "0", 10) || 0;
+        const dayFails = parseInt((await env.DATA.get(dk)) || "0", 10) || 0;
+        if (fails >= MAX_FAILS || dayFails >= MAX_DAY_FAILS) return out({ error: "locked" }, 429);
+        if (stored === null) {
+          if (b.op === "login" && b.create === true) {          /* start a new account */
+            if (pin.length < NEW_MIN) return out({ error: "short" }, 400);
+            stored = await hash(email, pin, pepper);
+            await env.DATA.put("p:" + email, stored);
+            return out({ ok: true, created: true, token: await tokenFor(email, stored) });
+          }
+          return out({ error: "none" }, 404);
         }
-        return out({ error: "none" }, 404);
+        if (!same(stored, await hash(email, pin, pepper))) {
+          await env.DATA.put(fk, String(fails + 1), { expirationTtl: LOCK_SECONDS });
+          await env.DATA.put(dk, String(dayFails + 1), { expirationTtl: 86400 });
+          return out({ error: "pin" }, 403);
+        }
+        if (fails) await env.DATA.delete(fk);
       }
-      if (!same(stored, await hash(email, pin, String(env.APP_KEY)))) {
-        await env.DATA.put(fk, String(fails + 1), { expirationTtl: LOCK_SECONDS });
-        return out({ error: "pin" }, 403);
-      }
-      if (fails) await env.DATA.delete(fk);
 
-      if (b.op === "login") return out({ ok: true });
+      if (b.op === "login") return out({ ok: true, token: await tokenFor(email, stored) });
+      if (b.op === "passwd") {
+        const next = String(b.newpin || "");
+        if (next.length < NEW_MIN || next.length > 64) return out({ error: "short" }, 400);
+        const h = await hash(email, next, pepper);
+        await env.DATA.put("p:" + email, h);
+        return out({ ok: true, token: await tokenFor(email, h) });
+      }
       const key = "u:" + email;
       if (b.op === "get") {
         const v = await env.DATA.get(key);

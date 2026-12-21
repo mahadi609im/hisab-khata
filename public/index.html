@@ -47,7 +47,7 @@ input:focus{border-color:#d93a86;box-shadow:0 0 0 4px #f06aa833;background:#fff}
 .empty{color:var(--mu);text-align:center;padding:14px}
 </style></head><body>
 <div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1><small style="color:#000;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div>
-<button class="ib" id="mail" title="ব্যাকআপ পাঠান">✉️</button><button class="ib" id="dl" title="ব্যাকআপ ডাউনলোড">💾</button></div>
+<button class="ib" id="prof" title="প্রোফাইল" aria-label="প্রোফাইল">👤</button><button class="ib" id="dl" title="ব্যাকআপ ডাউনলোড">💾</button></div>
 <div id="app"></div>
 <div class="nav" id="nav"></div>
 <script>
@@ -116,7 +116,6 @@ else{var s=$('#s');S.tx.push({id:Date.now(),type:tab,kind:mode.profit?'profit':'
 save();draft={};render()}
 function backup(){return JSON.stringify(S)}
 $('#dl').onclick=function(){var b=new Blob([backup()],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='hisab-khata-backup.json';l.click()};
-$('#mail').onclick=function(){var t=backup();if(navigator.share){navigator.share({title:'Ms হিসাব খাতা ব্যাকআপ',text:t}).catch(function(){})}else location.href='mailto:?subject='+encodeURIComponent('Ms হিসাব খাতা ব্যাকআপ')+'&body='+encodeURIComponent(t)};
 try{var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#b0285f'/><text x='96' y='122' font-size='84' font-family='sans-serif' font-weight='800' fill='#fff' text-anchor='middle'>MS</text></svg>";
 var ic='data:image/svg+xml,'+encodeURIComponent(svg);
 var l=document.createElement('link');l.rel='icon';l.href=ic;document.head.appendChild(l);
@@ -125,18 +124,15 @@ var m2=document.createElement('link');m2.rel='manifest';m2.href=URL.createObject
 render();
 </script>
 <script>
-/* ===== Android app: email + PIN login, Cloudflare cloud sync, account panel =====
-   Added on top of the original app. The original code, colours and layout above are not edited.
-   It only runs inside the Android app (window.V111, see MainActivity.java).
-   In a normal browser nothing here runs and data stays on the phone (localStorage) as before.
-   - first time: email + 4 digit PIN. The phone remembers it, so the login screen shows once per phone.
-   - each email keeps its own data on Cloudflare (KV). Same email + PIN on another phone brings the data back.
-   - tap the mail icon (top right): account panel. Set / change the email, see the last save time, logout.
-   - the 💾 button saves the backup file into Downloads; the mail backup is inside the account panel. */
+/* ===== Email + password login, Cloudflare cloud sync, profile =====
+   Runs in the browser and in the Android app (window.V111, see MainActivity.java).
+   - the app opens only after login. This device stays logged in until logout.
+   - each email keeps its own data (and profile) on Cloudflare (KV).
+   - 👤 (top right): profile, password change, last save time, logout.
+   - 💾 saves the backup file (into Downloads in the Android app). */
 (function () {
   "use strict";
-  var B = window.V111;
-  if (!B) return;
+  var B = window.V111 || {};
   var Q = function (s) { return document.querySelector(s); };
 
   /* styles for the new screens only (same colours and shapes as the app) */
@@ -151,28 +147,37 @@ render();
       ".add[disabled]{opacity:.6}" +
       ".bk{position:fixed;inset:0;z-index:40;background:#2a1a2466;display:flex;align-items:flex-end;justify-content:center}" +
       ".sh{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--bd);border-radius:28px 28px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 40px -10px #b0285f55}" +
-      ".sh .row b{word-break:break-all}.sh b.ok{color:var(--g)}.sh b.wait{color:#b36b00}.sh b.err{color:var(--r)}";
+      ".sh .row b{word-break:break-all}.sh b.ok{color:var(--g)}.sh b.wait{color:#b36b00}.sh b.err{color:var(--r)}" +
+      "body.locked>.hd,body.locked>#app,body.locked>#nav{display:none}";
     document.head.appendChild(st);
   } catch (e) {}
 
-  var KEY = "";
-  try { KEY = String(B.key ? B.key() : ""); } catch (e) {}
-
-  var API = "/api/data", MK = "msk:sync", PRE = "msk:pre", CK = "msk:cloud", AK = "msk:acct", PK = "msk:pin";
-  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, PINRE = /^\d{4}$/;
-  var ACC = "", PINV = "", T = null, busy = false, gen = 0;
-  try { ACC = localStorage.getItem(AK) || ""; PINV = localStorage.getItem(PK) || ""; } catch (e) {}
+  var API = "/api/data", MK = "msk:sync", PRE = "msk:pre", CK = "msk:cloud", AK = "msk:acct", PK = "msk:pin", TK = "msk:token";
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var ACC = "", TOK = "", OLDPIN = "", T = null, busy = false, gen = 0;
+  try { ACC = localStorage.getItem(AK) || ""; TOK = localStorage.getItem(TK) || ""; OLDPIN = localStorage.getItem(PK) || ""; } catch (e) {}
 
   /* ---------- buttons at the top ---------- */
-  function sendBackup() { try { if (typeof B.share === "function") B.share(backup()); } catch (e) {} }
-  try {
-    var mb = Q("#mail"), db = Q("#dl");
-    if (db && typeof B.save === "function") db.onclick = function () { try { B.save("hisab-khata-backup.json", backup()); } catch (e) {} };
-    if (mb) {
-      if (!KEY) { if (typeof B.share === "function") mb.onclick = sendBackup; }   /* this APK has no key: no login, no cloud */
-      else { mb.onclick = function () { openPanel(); }; mb.title = "ইমেইল ও অ্যাকাউন্ট"; }
-    }
-  } catch (e) {}
+  Q("#prof").onclick = function () { openPanel(); };
+  if (typeof B.save === "function") Q("#dl").onclick = function () { try { B.save("hisab-khata-backup.json", backup()); } catch (e) {} };
+
+  /* ---------- profile: shop name and initials in the header ---------- */
+  function initials(t) {
+    var w = t.trim().split(/\s+/);
+    var first = function (x) {
+      if (window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(x))[0].segment;
+      return Array.from(x)[0];
+    };
+    if (w[0].length <= 2) return w[0].toUpperCase();
+    return (first(w[0]) + (w[1] ? first(w[1]) : "")).toUpperCase();
+  }
+  function header() {
+    var shop = (S.profile && S.profile.shop) || "";
+    Q("body>.hd small").textContent = shop || "MS ELECTRIC";
+    Q("body>.hd .av").textContent = shop ? initials(shop) : "MS";
+  }
+  /* the newer of two profiles wins */
+  function newer(a, b) { return !a ? b : !b ? a : (b.at || 0) > (a.at || 0) ? b : a; }
 
   /* ---------- small helpers ---------- */
   function mk() { try { return JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) { return null; } }
@@ -188,10 +193,10 @@ render();
   function okp(p) { return p && Array.isArray(p.tx) && Array.isArray(p.baki); }
   function why(code) {
     if (code === 0) return "ইন্টারনেট নেই বা সার্ভারে পৌঁছানো যায়নি";
-    if (code === 401) return "অ্যাপের কী (APP_KEY) মেলেনি। Cloudflare ও GitHub-এ একই কী দিন";
-    if (code === 403) return "PIN মেলেনি। ইমেইল বদলান থেকে আবার লগইন করুন";
+    if (code === 503) return "Cloudflare-এ APP_KEY সিক্রেট দেওয়া নেই";
+    if (code === 403) return "পাসওয়ার্ড মেলেনি";
     if (code === 404) return "এই ইমেইলের খাতা পাওয়া যায়নি। আবার লগইন করুন";
-    if (code === 429) return "অনেকবার ভুল PIN দেওয়া হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন";
+    if (code === 429) return "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন";
     if (code === 500) return "Cloudflare-এ KV (DATA) যুক্ত নেই";
     if (code === 413) return "ডেটা অনেক বড়";
     return "সার্ভার সমস্যা (" + code + ")";
@@ -225,10 +230,10 @@ render();
   function call(body, ms) {
     var c = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (c) c.abort(); }, ms || 8000);
-    if (!body.pin) body.pin = PINV;
+    if (!body.pin && !body.token) { if (TOK) body.token = TOK; else body.pin = OLDPIN; }
     return fetch(API, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-App-Key": KEY },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       cache: "no-store",
       signal: c ? c.signal : undefined
@@ -251,7 +256,7 @@ render();
 
   /* ---------- keeping this phone and Cloudflare equal ---------- */
   function store() { try { localStorage.setItem("msk", JSON.stringify(S)); return true; } catch (e) { return false; } }
-  function redraw() { try { keep(); } catch (e) {} render(); }
+  function redraw() { try { keep(); } catch (e) {} render(); header(); }
 
   /* use the Cloudflare copy on this phone (the old local copy is kept once in msk:pre) */
   function apply(r) {
@@ -259,7 +264,7 @@ render();
     try {
       var old = localStorage.getItem("msk");
       if (old) localStorage.setItem(PRE, old);
-      S = { tx: p.tx, baki: p.baki };
+      S = { tx: p.tx, baki: p.baki, profile: p.profile };
       if (!store()) return false;
       setMk({ mod: r.ts, sync: r.ts });
       redraw();
@@ -276,16 +281,17 @@ render();
   /* both this phone and Cloudflare changed since the last sync: keep everything from both */
   function merge(r) {
     try { var old = localStorage.getItem("msk"); if (old) localStorage.setItem(PRE, old); } catch (e) {}
-    S = { tx: union(S.tx, r.payload.tx), baki: union(S.baki, r.payload.baki) };
+    S = { tx: union(S.tx, r.payload.tx), baki: union(S.baki, r.payload.baki), profile: newer(S.profile, r.payload.profile) };
     store();
     setMk({ mod: Date.now(), sync: r.ts });
     redraw();
   }
   function push(g) {
     var m = mk() || { mod: Date.now(), sync: 0 }, sent = m.mod || Date.now();
-    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki } }, 15000).then(function (x) {
+    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki, profile: S.profile } }, 15000).then(function (x) {
       if (g !== gen) return;
       if (x.code === 409) { busy = false; setTimeout(sync, 500); return; }
+      if (x.code === 403 || x.code === 404) { busy = false; return expired(); }
       if (x.code !== 200) { busy = false; setCloud({ err: why(x.code) }); return; }
       var n = mk() || { mod: sent, sync: 0 };
       n.sync = sent; setMk(n); busy = false;
@@ -295,13 +301,14 @@ render();
   }
   function sync() {
     clearTimeout(T); T = null;
-    if (!ACC || !PINV || busy) return;
+    if (!ACC || (!TOK && !OLDPIN) || busy) return;
+    if (!TOK) return upgrade();
     busy = true;
     var g = gen;
     if (!mk()) setMk({ mod: hasLocal() ? Date.now() : 0, sync: 0 });
     pull(function (st, r) {
       if (g !== gen) return;
-      if (st === "fail") { busy = false; setCloud({ err: why(r) }); return; }
+      if (st === "fail") { busy = false; if (r === 403) return expired(); setCloud({ err: why(r) }); return; }
       var m = mk() || { mod: 0, sync: 0 }, dirty = m.mod > m.sync;
       if (st === "ok") {
         var newer = r.ts > m.sync;
@@ -312,6 +319,28 @@ render();
       push(g);
     });
   }
+  /* devices logged in before this update kept the PIN: swap it for a token */
+  function upgrade() {
+    busy = true;
+    var g = gen;
+    call({ op: "login", email: ACC, pin: OLDPIN }).then(function (x) {
+      if (g !== gen) return;
+      busy = false;
+      if (x.code === 200 && x.data && x.data.token) { keepToken(x.data.token); sync(); return; }
+      if (x.code === 403 || x.code === 404) return expired();
+      setCloud({ err: why(x.code) });
+    });
+  }
+  function keepToken(t) {
+    TOK = t; OLDPIN = "";
+    try { localStorage.setItem(TK, t); localStorage.removeItem(PK); } catch (e) {}
+  }
+  /* the password was changed somewhere else: ask to log in again, data on this device stays */
+  function expired() {
+    TOK = ""; OLDPIN = "";
+    try { localStorage.removeItem(TK); localStorage.removeItem(PK); } catch (e) {}
+    showLogin(false, "আবার লগইন করুন");
+  }
   function later() { clearTimeout(T); T = setTimeout(sync, 3000); paint(); }
 
   /* every save in the app marks this phone as changed, then uploads a moment later */
@@ -321,50 +350,53 @@ render();
     try { var m = mk() || { mod: 0, sync: 0 }; m.mod = Date.now(); setMk(m); if (ACC) later(); } catch (e) {}
     return r;
   };
-  if (KEY) {
-    document.addEventListener("visibilitychange", function () { sync(); });
-    window.addEventListener("online", function () { sync(); });
-    setInterval(function () { var m = mk(); if (ACC && (!m || m.mod > m.sync)) sync(); }, 30000);
-  }
+  document.addEventListener("visibilitychange", function () { sync(); });
+  window.addEventListener("online", function () { sync(); });
+  setInterval(function () { var m = mk(); if (ACC && (!m || m.mod > m.sync)) sync(); }, 30000);
 
   /* ---------- login screen (also used to change the email) ---------- */
-  function showLogin(change) {
+  function showLogin(change, msg) {
     closePanel();
+    if (!change) document.body.classList.add("locked");
     var o = Q("#lgo"); if (o) o.remove();
     o = document.createElement("div"); o.id = "lgo"; o.className = "ov";
     o.innerHTML = '<div class="in"><div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1>' +
       '<small style="color:#000;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div></div>' +
       '<div class="card" id="lgc" style="margin-top:18px"></div><p class="hint" id="lgh"></p></div>';
     document.body.appendChild(o);
-    stepForm(change, "", "");
+    stepForm(change, change ? "" : ACC, msg || "");
   }
   function stepForm(change, em, msg) {
     var c = Q("#lgc");
     c.innerHTML = '<h2>' + (change ? "ইমেইল বদলান" : "লগইন") + '</h2><form id="lgf" novalidate>' +
       '<label for="lge">ইমেইল</label>' +
       '<input id="lge" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com">' +
-      '<label for="lgp">৪ সংখ্যার PIN</label>' +
-      '<input id="lgp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">' +
+      '<label for="lgp">পাসওয়ার্ড</label>' +
+      '<input id="lgp" type="password" maxlength="64" autocomplete="current-password" placeholder="••••••">' +
       '<div class="err" id="lgm"></div>' +
       '<button class="add" id="lgb" type="submit" style="margin-top:6px">' + (change ? "ইমেইল সেট করুন" : "ঢুকুন") + '</button></form>' +
       (change ? '<button class="ghost" id="lgx" type="button">বাতিল</button>' : "");
     Q("#lgh").textContent = change
       ? "এই ফোনের সব হিসাব নতুন ইমেইলে সেভ হবে।"
-      : "এই ইমেইল আর PIN দিয়ে ঢুকলে আপনার সব হিসাব সেভ থাকবে। যেকোনো ফোনে একই ইমেইল ও PIN দিলে হিসাব ফিরে পাবেন।";
+      : "এই ইমেইল আর পাসওয়ার্ড দিয়ে ঢুকলে আপনার সব হিসাব সেভ থাকবে। যেকোনো ফোনে একই ইমেইল ও পাসওয়ার্ড দিলে হিসাব ফিরে পাবেন। নতুন হলে কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।";
     var inp = Q("#lge"), pin = Q("#lgp"), m = Q("#lgm"), b = Q("#lgb");
     inp.value = em || ""; m.textContent = msg || "";
     if (change) Q("#lgx").onclick = function () { var o = Q("#lgo"); if (o) o.remove(); };
     Q("#lgf").onsubmit = function (e) {
       e.preventDefault();
-      var e1 = inp.value.trim().toLowerCase(), p1 = pin.value.trim();
+      var e1 = inp.value.trim().toLowerCase(), p1 = pin.value.trim();   /* trimmed, same as when the account was made */
       if (!EMAIL.test(e1) || e1.length > 200) { m.textContent = "সঠিক ইমেইল লিখুন"; return; }
-      if (!PINRE.test(p1)) { m.textContent = "৪ সংখ্যার PIN দিন"; return; }
+      if (p1.length < 4) { m.textContent = "পাসওয়ার্ড দিন"; return; }
       m.textContent = ""; b.disabled = true; b.textContent = "যাচাই হচ্ছে…";
       call({ op: "login", email: e1, pin: p1 }).then(function (x) {
-        if (x.code === 200) return finish(e1, p1);
-        if (x.code === 404) return stepNew(change, e1, p1);
+        if (x.code === 200 && x.data && x.data.token) return finish(change, e1, x.data.token);
+        if (x.code === 404) {
+          if (p1.length >= 6) return stepNew(change, e1, p1);
+          b.disabled = false; b.textContent = change ? "ইমেইল সেট করুন" : "ঢুকুন";
+          m.textContent = "নতুন খাতার জন্য কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"; return;
+        }
         b.disabled = false; b.textContent = change ? "ইমেইল সেট করুন" : "ঢুকুন";
-        m.textContent = x.code === 403 ? "PIN ভুল হয়েছে" : why(x.code);
+        m.textContent = x.code === 403 ? "পাসওয়ার্ড ভুল হয়েছে" : why(x.code);
       });
     };
   }
@@ -372,8 +404,8 @@ render();
     var c = Q("#lgc");
     c.innerHTML = '<h2>নতুন খাতা</h2><p style="margin:0 0 6px">এই ইমেইলে আগে কোনো খাতা নেই। নতুন খাতা শুরু হবে।</p>' +
       '<b id="lgn1" style="color:var(--pk);word-break:break-all"></b>' +
-      '<label for="lgq">PIN আবার লিখুন</label>' +
-      '<input id="lgq" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">' +
+      '<label for="lgq">পাসওয়ার্ড আবার লিখুন</label>' +
+      '<input id="lgq" type="password" maxlength="64" autocomplete="new-password" placeholder="••••••">' +
       '<div class="err" id="lgm"></div>' +
       '<button class="add" id="lgy" type="button" style="margin-top:6px">নতুন খাতা শুরু করুন</button>' +
       '<button class="ghost" id="lgn" type="button">ইমেইল ঠিক করুন</button>';
@@ -381,21 +413,28 @@ render();
     var m = Q("#lgm"), y = Q("#lgy");
     Q("#lgn").onclick = function () { stepForm(change, em, ""); };
     y.onclick = function () {
-      if (Q("#lgq").value.trim() !== pn) { m.textContent = "PIN মেলেনি"; return; }
+      if (Q("#lgq").value.trim() !== pn) { m.textContent = "পাসওয়ার্ড মেলেনি"; return; }
       m.textContent = ""; y.disabled = true; y.textContent = "তৈরি হচ্ছে…";
       call({ op: "login", email: em, pin: pn, create: true }).then(function (x) {
-        if (x.code === 200) return finish(em, pn);
+        if (x.code === 200 && x.data && x.data.token) return finish(change, em, x.data.token);
         y.disabled = false; y.textContent = "নতুন খাতা শুরু করুন";
-        m.textContent = x.code === 403 ? "PIN ভুল হয়েছে" : why(x.code);
+        m.textContent = x.code === 403 ? "পাসওয়ার্ড ভুল হয়েছে" : why(x.code);
       });
     };
   }
-  function finish(em, pn) {
-    gen++; busy = false; ACC = em; PINV = pn;
-    try { localStorage.setItem(AK, em); localStorage.setItem(PK, pn); localStorage.removeItem(CK); } catch (e) {}
-    setMk({ mod: hasLocal() ? Date.now() : 0, sync: 0 });   /* data already on this phone goes to this email */
+  function finish(change, em, tok) {
+    gen++; busy = false; clearTimeout(T);
+    /* a different person logging in after a forced logout must not get the previous data */
+    if (!change && ACC && ACC !== em) {
+      try { var old = localStorage.getItem("msk"); if (old) localStorage.setItem(PRE, old); localStorage.removeItem("msk"); } catch (e) {}
+      S = { tx: [], baki: [] };
+    }
+    ACC = em; keepToken(tok);
+    try { localStorage.setItem(AK, em); localStorage.removeItem(CK); } catch (e) {}
+    setMk({ mod: hasLocal() ? Date.now() : 0, sync: 0 });   /* data already on this device goes to this email */
     var o = Q("#lgo"); if (o) o.remove();
-    closePanel(); paint(); sync();
+    document.body.classList.remove("locked");
+    draft = {}; tab = "home"; redraw(); closePanel(); paint(); sync();
   }
   function logout() {
     var m = mk() || { mod: 0, sync: 0 };
@@ -405,28 +444,62 @@ render();
     if (!confirm(msg)) return;
     try {
       var old = localStorage.getItem("msk"); if (old) localStorage.setItem(PRE, old);
-      ["msk", MK, AK, PK, CK].forEach(function (k) { localStorage.removeItem(k); });
+      ["msk", MK, AK, PK, TK, CK].forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}
-    gen++; busy = false; clearTimeout(T); T = null; ACC = ""; PINV = "";
+    gen++; busy = false; clearTimeout(T); T = null; ACC = ""; TOK = ""; OLDPIN = ""; draft = {}; tab = "home";
     S = { tx: [], baki: [] };
     redraw(); showLogin(false);
   }
 
-  /* ---------- account panel (mail icon) ---------- */
+  /* ---------- profile panel (👤) ---------- */
   function closePanel() { var o = Q("#pfo"); if (o) o.remove(); }
   function openPanel() {
     closePanel();
     var o = document.createElement("div"); o.id = "pfo"; o.className = "bk";
-    o.innerHTML = '<div class="sh" role="dialog" aria-modal="true"><h2>অ্যাকাউন্ট</h2>' +
+    o.innerHTML = '<div class="sh" role="dialog" aria-modal="true"><h2>প্রোফাইল</h2>' +
+      '<label for="prn">আপনার নাম</label><input id="prn" maxlength="60" autocomplete="name">' +
+      '<label for="prs">দোকানের নাম</label><input id="prs" maxlength="40" placeholder="MS ELECTRIC">' +
+      '<label for="prm">মোবাইল নম্বর</label><input id="prm" type="tel" maxlength="20" autocomplete="tel">' +
+      '<button class="add" id="prb" type="button" style="margin-bottom:8px">প্রোফাইল সেভ করুন</button>' +
       '<div class="row"><div><small>ইমেইল (এখানে ডেটা সেভ হয়)</small><b id="pfe"></b></div></div>' +
       '<div class="row"><div><small>Cloudflare-এ শেষ সেভ</small><b id="pf1"></b></div></div>' +
       '<div class="row"><div><small>অবস্থা</small><b id="pf2"></b></div></div>' +
-      '<button class="add" id="pfs" type="button">এখনই সেভ করুন</button>' +
-      '<div class="seg" style="margin:12px 0 0"><button id="pfb" type="button">ব্যাকআপ পাঠান</button><button id="pfc" type="button">ইমেইল বদলান</button></div>' +
+      '<button class="ghost" id="pfs" type="button">এখনই সেভ করুন</button>' +
+      '<div class="seg" style="margin:12px 0 0"><button id="pwt" type="button">পাসওয়ার্ড বদলান</button><button id="pfc" type="button">ইমেইল বদলান</button></div>' +
+      '<div id="pwf" hidden><label for="pw0">বর্তমান পাসওয়ার্ড / PIN</label><input id="pw0" type="password" maxlength="64" autocomplete="current-password">' +
+      '<label for="pw1">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pw1" type="password" maxlength="64" autocomplete="new-password">' +
+      '<button class="add" id="pwb" type="button">পাসওয়ার্ড সেভ করুন</button></div>' +
+      '<div class="err" id="pwm" role="status"></div>' +
       '<button class="ghost" id="pfx" type="button" style="color:var(--r)">লগআউট</button></div>';
     document.body.appendChild(o);
     o.onclick = function (e) { if (e.target === o) closePanel(); };
-    Q("#pfb").onclick = sendBackup;
+    var pr = S.profile || {};
+    Q("#prn").value = pr.name || ""; Q("#prs").value = pr.shop || ""; Q("#prm").value = pr.phone || "";
+    var pb = Q("#prb");
+    pb.onclick = function () {
+      S.profile = { name: Q("#prn").value.trim(), shop: Q("#prs").value.trim(), phone: Q("#prm").value.trim(), at: Date.now() };
+      save(); header(); pb.textContent = "প্রোফাইল সেভ হয়েছে";
+      setTimeout(function () { pb.textContent = "প্রোফাইল সেভ করুন"; }, 2000);
+    };
+    Q("#pwt").onclick = function () { Q("#pwf").hidden = !Q("#pwf").hidden; };
+    var wb = Q("#pwb");
+    wb.onclick = function () {
+      var o0 = Q("#pw0").value.trim(), n1 = Q("#pw1").value.trim(), msg = Q("#pwm");
+      if (o0.length < 4) { msg.textContent = "বর্তমান পাসওয়ার্ড দিন"; return; }
+      if (n1.length < 6) { msg.textContent = "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন"; return; }
+      var g = gen;
+      wb.disabled = true; msg.textContent = "";
+      call({ op: "passwd", email: ACC, pin: o0, newpin: n1 }).then(function (x) {
+        if (g !== gen) return;
+        wb.disabled = false;
+        if (x.code === 200 && x.data && x.data.token) {
+          keepToken(x.data.token);
+          Q("#pw0") && (Q("#pw0").value = Q("#pw1").value = "", Q("#pwf").hidden = true, msg.textContent = "পাসওয়ার্ড বদলানো হয়েছে");
+          return;
+        }
+        msg.textContent = why(x.code);
+      });
+    };
     Q("#pfc").onclick = function () { showLogin(true); };
     Q("#pfx").onclick = logout;
     var sb = Q("#pfs");
@@ -444,8 +517,8 @@ render();
   }
 
   /* ---------- start ---------- */
-  if (!KEY) return;
-  if (!ACC || !PINV) showLogin(false); else setTimeout(sync, 800);
+  header();
+  if (!ACC || (!TOK && !OLDPIN)) showLogin(false); else setTimeout(sync, 800);
 })();
 </script>
 </body></html>
