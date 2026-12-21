@@ -148,6 +148,13 @@ render();
       ".bk{position:fixed;inset:0;z-index:40;background:#2a1a2466;display:flex;align-items:flex-end;justify-content:center}" +
       ".sh{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--bd);border-radius:28px 28px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 40px -10px #b0285f55}" +
       ".sh .row b{word-break:break-all}.sh b.ok{color:var(--g)}.sh b.wait{color:#b36b00}.sh b.err{color:var(--r)}" +
+      ".pf .pfh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pfa{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#f06aa8,#a8245b)}" +
+      ".pfi{flex:1;min-width:0}.pfi>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfi small{display:block;font-size:13px;color:var(--mu)}" +
+      ".pfx{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--soft);color:var(--pk);font-size:16px}" +
+      ".pff{border:1px solid var(--bd);border-radius:18px;overflow:hidden}.pff label{display:flex;align-items:center;margin:0;padding-left:14px;border-bottom:1px solid var(--bd)}.pff label:last-child{border:0}" +
+      ".pff span{width:64px;flex:none;font-size:14px}.pff input{border:0;border-radius:0;background:none;padding:13px 10px;font-size:16px}.pff input:focus{box-shadow:none;background:var(--soft)}" +
+      ".pfb{display:flex;gap:8px;margin-top:12px}.pfb button{flex:1;padding:11px 6px;border-radius:14px;border:1px solid var(--bd);background:#fff;color:var(--tx);font:inherit;font-size:14px}" +
+      ".pfo{display:block;margin:6px auto 0;padding:10px 20px;border:0;background:none;color:var(--r);font:inherit;font-size:15px;font-weight:600}" +
       "body.locked>.hd,body.locked>#app,body.locked>#nav{display:none}";
     document.head.appendChild(st);
   } catch (e) {}
@@ -482,31 +489,34 @@ render();
   function openPanel() {
     closePanel();
     var o = document.createElement("div"); o.id = "pfo"; o.className = "bk";
-    o.innerHTML = '<div class="sh" role="dialog" aria-modal="true"><h2>প্রোফাইল</h2>' +
-      '<label for="prn">আপনার নাম</label><input id="prn" maxlength="60" autocomplete="name">' +
-      '<label for="prs">দোকানের নাম</label><input id="prs" maxlength="40" placeholder="MS ELECTRIC">' +
-      '<label for="prm">মোবাইল নম্বর</label><input id="prm" type="tel" maxlength="20" autocomplete="tel">' +
-      '<button class="add" id="prb" type="button" style="margin-bottom:8px">প্রোফাইল সেভ করুন</button>' +
-      '<div class="row"><div><small>ইমেইল (এখানে ডেটা সেভ হয়)</small><b id="pfe"></b></div></div>' +
-      '<div class="row"><div><small>Cloudflare-এ শেষ সেভ</small><b id="pf1"></b></div></div>' +
-      '<div class="row"><div><small>অবস্থা</small><b id="pf2"></b></div></div>' +
-      '<button class="ghost" id="pfs" type="button">এখনই সেভ করুন</button>' +
-      '<div class="seg" style="margin:12px 0 0"><button id="pwt" type="button">পাসওয়ার্ড বদলান</button><button id="pfc" type="button">ইমেইল বদলান</button></div>' +
+    o.innerHTML = '<div class="sh pf" role="dialog" aria-modal="true" aria-label="প্রোফাইল">' +
+      '<div class="pfh"><div class="pfa" id="pfa"></div><div class="pfi"><b id="pfe"></b><small><b id="pf2"></b> · <span id="pf1"></span></small></div>' +
+      '<button class="pfx" id="pfk" type="button" aria-label="বন্ধ করুন">✕</button></div>' +
+      '<div class="pff"><label><span>নাম</span><input id="prn" maxlength="60" autocomplete="name" placeholder="আপনার নাম"></label>' +
+      '<label><span>দোকান</span><input id="prs" maxlength="40" placeholder="MS ELECTRIC"></label>' +
+      '<label><span>মোবাইল</span><input id="prm" type="tel" maxlength="20" autocomplete="tel" placeholder="01XXXXXXXXX"></label></div>' +
+      '<div class="pfb"><button id="pwt" type="button">পাসওয়ার্ড বদলান</button><button id="pfc" type="button">ইমেইল বদলান</button></div>' +
       '<div id="pwf" hidden><label for="pw0">বর্তমান পাসওয়ার্ড / PIN</label><input id="pw0" type="password" maxlength="64" autocomplete="current-password">' +
       '<label for="pw1">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pw1" type="password" maxlength="64" autocomplete="new-password">' +
       '<button class="add" id="pwb" type="button">পাসওয়ার্ড সেভ করুন</button></div>' +
       '<div class="err" id="pwm" role="status"></div>' +
-      '<button class="ghost" id="pfx" type="button" style="color:var(--r)">লগআউট</button></div>';
+      '<button class="pfo" id="pfx" type="button">লগআউট</button></div>';
     document.body.appendChild(o);
     o.onclick = function (e) { if (e.target === o) closePanel(); };
+    Q("#pfk").onclick = closePanel;
+    Q("#pfc").onclick = function () { showLogin(true); };
+    Q("#pfx").onclick = logout;
     var pr = S.profile || {};
     Q("#prn").value = pr.name || ""; Q("#prs").value = pr.shop || ""; Q("#prm").value = pr.phone || "";
-    var pb = Q("#prb");
-    pb.onclick = function () {
-      S.profile = { name: Q("#prn").value.trim(), shop: Q("#prs").value.trim(), phone: Q("#prm").value.trim(), at: Date.now() };
-      save(); header(); pb.textContent = "প্রোফাইল সেভ হয়েছে";
-      setTimeout(function () { pb.textContent = "প্রোফাইল সেভ করুন"; }, 2000);
-    };
+    function avatar() { Q("#pfa").textContent = Q("body>.hd .av").textContent; }
+    /* every change is kept on this device at once and uploaded a moment later */
+    ["#prn", "#prs", "#prm"].forEach(function (id) {
+      Q(id).oninput = function () {
+        S.profile = { name: Q("#prn").value.trim(), shop: Q("#prs").value.trim(), phone: Q("#prm").value.trim(), at: Date.now() };
+        save(); header(); avatar();
+      };
+    });
+    avatar();
     Q("#pwt").onclick = function () { Q("#pwf").hidden = !Q("#pwf").hidden; };
     var wb = Q("#pwb");
     wb.onclick = function () {
@@ -528,19 +538,9 @@ render();
     };
     Q("#pfc").onclick = function () { showLogin(true); };
     Q("#pfx").onclick = logout;
-    var sb = Q("#pfs");
-    sb.onclick = function () {
-      var m = mk() || { mod: 0, sync: 0 };
-      m.mod = Date.now(); setMk(m);
-      sb.disabled = true; sb.textContent = "সেভ হচ্ছে…";
-      busy = false; sync();
-      var n = 0, iv = setInterval(function () {
-        var mm = mk() || { mod: 0, sync: 0 };
-        if ((mm.mod <= mm.sync && !busy) || cloud().err || ++n > 20) { clearInterval(iv); sb.disabled = false; sb.textContent = "এখনই সেভ করুন"; paint(); }
-      }, 500);
-    };
     paint();
   }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
 
   /* ---------- start ---------- */
   header();
