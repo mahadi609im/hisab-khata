@@ -223,11 +223,19 @@ else{var s=$('#s');S.tx.push({id:Date.now(),type:tab,kind:mode.profit?'profit':'
 save();draft={};render()}
 function backup(){return JSON.stringify(S)}
 $('#dl').onclick=function(){var b=new Blob([backup()],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='hisab-khata-backup.json';l.click()};
-try{var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#14215a'/><text x='96' y='122' font-size='84' font-family='sans-serif' font-weight='800' fill='#f3d27f' text-anchor='middle'>MS</text></svg>";
-var ic='data:image/svg+xml,'+encodeURIComponent(svg);
-var l=document.createElement('link');l.rel='icon';l.href=ic;document.head.appendChild(l);
-var mf=new Blob([JSON.stringify({name:'Ms হিসাব খাতা',short_name:'হিসাব খাতা',display:'standalone',start_url:location.href.split('#')[0],background_color:'#ffffff',theme_color:'#14215a',icons:[{src:ic,sizes:'192x192',type:'image/svg+xml',purpose:'any'}]})],{type:'application/manifest+json'});
-var m2=document.createElement('link');m2.rel='manifest';m2.href=URL.createObjectURL(mf);document.head.appendChild(m2)}catch(e){}
+try{var svgOf=function(rx){var bolt="<polygon points='112,26 56,106 90,106 76,168 138,82 104,82' transform='translate(96 96) scale(.6) translate(-97 -97)'";
+return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#33499f'/><stop offset='.5' stop-color='#14215a'/><stop offset='1' stop-color='#060b20'/></linearGradient><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fdeeb0'/><stop offset='.45' stop-color='#e4b855'/><stop offset='1' stop-color='#a8741f'/></linearGradient><radialGradient id='h' cx='.25' cy='.1' r='.8'><stop offset='0' stop-color='#fff' stop-opacity='.2'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient></defs><rect width='192' height='192' rx='"+rx+"' fill='url(#b)'/><rect width='192' height='192' rx='"+rx+"' fill='url(#h)'/>"+(rx?"<rect x='7' y='7' width='178' height='178' rx='"+(rx-6)+"' fill='none' stroke='url(#g)' stroke-opacity='.55' stroke-width='2.5'/>":"")+"<circle cx='96' cy='96' r='60' fill='none' stroke='url(#g)' stroke-opacity='.28' stroke-width='1.5'/>"+bolt+" fill='#000' fill-opacity='.35' stroke='none' style='transform:translate(96px,96px) scale(.6) translate(-94px,-92px)'/>"+bolt+" fill='url(#g)' stroke='#fff4c4' stroke-opacity='.7' stroke-width='2' stroke-linejoin='round'/></svg>"};
+var ic='data:image/svg+xml,'+encodeURIComponent(svgOf(44)),ic0='data:image/svg+xml,'+encodeURIComponent(svgOf(0));
+var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href=ic;document.head.appendChild(l);
+var mkMf=function(icons){var o=document.querySelector('link[rel=manifest]');if(o)o.remove();var mf=new Blob([JSON.stringify({name:'Ms হিসাব খাতা',short_name:'হিসাব খাতা',display:'standalone',start_url:location.href.split('#')[0],background_color:'#ffffff',theme_color:'#0e1a40',icons:icons})],{type:'application/manifest+json'});
+var m2=document.createElement('link');m2.rel='manifest';m2.href=URL.createObjectURL(mf);document.head.appendChild(m2)};
+mkMf([{src:ic,sizes:'any',type:'image/svg+xml',purpose:'any'}]);
+/* full-square PNG with the logo in the middle and space on all four sides: iPhone home screen and Android launcher */
+var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(im,0,0,512,512);var png=c.toDataURL('image/png');
+var at=document.createElement('link');at.rel='apple-touch-icon';at.href=png;document.head.appendChild(at);
+mkMf([{src:png,sizes:'512x512',type:'image/png',purpose:'any'},{src:png,sizes:'512x512',type:'image/png',purpose:'maskable'}])}catch(e){}};
+im.src=ic0}catch(e){}
+
 render();
 </script>
 <script>
