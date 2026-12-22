@@ -125,7 +125,7 @@ for(i=new Date(Y,M,1).getDay();i>0;i--)h+='<i></i>';
 var n=new Date(Y,M+1,0).getDate();
 for(i=1;i<=n;i++){var v=pre+String(i).padStart(2,'0'),q=day[i];h+='<button type="button" data-cal="'+v+'" class="'+(v===sel?'on':v===iso()?'td':'')+'">'+bn(i)+'<small class="g">'+(q&&q.p?bn(Math.round(q.p)):'')+'</small><small class="r">'+(q&&q.e?bn(Math.round(q.e)):'')+'</small></button>'}
 return '<div class="mn" style="margin:16px 0 10px"><button data-m="-1">‹</button><b style="font-size:18px">'+MN[M]+' '+bn(Y).replace(/,/g,'')+'</b><button data-m="1">›</button></div><div class="cal">'+h+'</div><small style="display:block;margin-top:8px;color:var(--mu)"><b class="g">সবুজ</b> = লাভ, <b class="r">লাল</b> = খরচ</small>'}
-function todayCard(){var D=homeDate||iso(),s=0,p=0,e=0;S.tx.forEach(function(t){if(t.date!==D||!DAYT[t.type])return;if(t.kind==='profit'){s+=+t.sale||0;p+=+t.amt||0}else e+=+t.amt||0});
+function todayCard(){var D=homeDate||iso(),s=0,p=0,e=0;S.tx.forEach(function(t){if(t.date!==D)return;if(t.kind==='profit'){s+=+t.sale||0;p+=+t.amt||0}else e+=+t.amt||0});
 return '<div class="card"><h2>'+(D===iso()?'আজকের দৈনিক হিসাব':fmtDate(D)+' এর হিসাব')+'</h2><div class="mn dn" style="margin:0 0 14px"><button data-hd="-1">‹</button>'+dateInput('hd',D)+'<button data-hd="1">›</button></div><div class="grid"><div class="st"><span>বিক্রয়</span><b class="pk">'+tk(s)+'</b></div><div class="st"><span>লাভ</span><b class="g">'+tk(p)+'</b></div><div class="st"><span>খরচ</span><b class="r">'+tk(e)+'</b></div><div class="st"><span>নিট লাভ</span><b class="'+(p-e<0?'r':'g')+'">'+tk(p-e)+'</b></div></div></div>'}
 function homeView(){
 var sale=sum(0,'profit','sale'),pr=sum(0,'profit','amt'),ex=sum(0,'expense','amt');
