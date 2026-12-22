@@ -77,7 +77,7 @@ var inMonth=function(t){var d=t.date.split('-');return +d[0]===Y&&+d[1]-1===M};
 function sum(type,kind,f){return S.tx.filter(function(t){return inMonth(t)&&t.kind===kind&&(type?t.type===type:!DAYT[t.type])}).reduce(function(a,t){return a+(+t[f]||0)},0)}
 var TABS=[['home','⌂','হোম'],['bkash','বি','বিকাশ'],['nagad','ন','নগদ'],['recharge','রি','রিচার্জ'],['baki','বা','বাকি']];
 function nav(){$('#nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-t="'+t[0]+'"><i>'+t[1]+'</i><span>'+t[2]+'</span></button>'}).join('')}
-$('#nav').onclick=function(e){var b=e.target.closest('button');if(b){tab=b.dataset.t;draft={};render();scrollTo(0,0)}};
+$('#nav').onclick=function(e){var b=e.target.closest('button');if(b){tab=b.dataset.t;hist=null;draft={};render();scrollTo(0,0)}};
 function monthBar(){return '<div class="mn"><button data-m="-1">‹</button><b>'+MN[M]+' '+bn(Y).replace(/,/g,'')+'</b><button data-m="1">›</button></div>'}
 
 function fmtDate(v){var p=String(v||'').split('-');if(p.length<3||!+p[0])return 'তারিখ বাছুন';return bn(+p[2])+' '+MN[+p[1]-1]+' '+bn(+p[0]).replace(/,/g,'')}
@@ -88,13 +88,15 @@ inp.addEventListener('change',function(){dv.textContent=fmtDate(inp.value)});
 inp.addEventListener('click',function(){try{if(inp.showPicker)inp.showPicker()}catch(e){}})}
 function render(){
 nav();var h='',a=$('#app');
-if(tab==='baki'){h=bakiView()}else if(tab==='day'){h=dayView()}else{h=monthBar()+(tab==='home'?goBtns()+homeView():tab==='op'?opView():txView(tab))}
+if(hist){h=histView()}else if(tab==='baki'){h=bakiView()}else if(tab==='day'){h=dayView()}else{h=monthBar()+(tab==='home'?goBtns()+homeView():tab==='op'?opView():txView(tab))}
 a.innerHTML=h;
 a.querySelectorAll('.dp').forEach(wireDate);
 a.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M+=+b.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}});
 a.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){keep();mode.profit=b.dataset.k==='p'?1:0;render()}});
 a.querySelectorAll('[data-bk]').forEach(function(b){b.onclick=function(){keep();bkind=b.dataset.bk;render()}});
 a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('মুছে ফেলবেন?'))return;var id=+b.dataset.id;if(b.dataset.del==='tx')S.tx=S.tx.filter(function(x){return x.id!==id});else S.baki=S.baki.filter(function(x){return x.id!==id});save();render()}});
+a.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(){keep();hist=b.dataset.more;render();scrollTo(0,0)}});
+a.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){hist=null;render();scrollTo(0,0)}});
 var f=$('#addbtn');if(f)f.onclick=add;
 a.querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){keep();opSel=b.dataset.op;if(opSel==='ot')delete draft.s;render()}});
 a.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){dayMode=b.dataset.dm;draft={};render()}});
@@ -120,16 +122,24 @@ function rcList(){return S.tx.filter(function(x){return isRC(x)&&inMonth(x)}).so
 function rcCards(){var sl=0,p=0,e=0;rcList().forEach(function(x){if(x.kind==='profit'){sl+=+x.sale||0;p+=+x.amt||0}else e+=+x.amt||0});
 return '<div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(sl)+'</b></div><div class="st"><span>লাভ</span><b class="g">'+tk(p)+'</b></div><div class="st"><span>খরচ</span><b class="r">'+tk(e)+'</b></div><div class="st"><span>নিট লাভ</span><b class="'+(p-e<0?'r':'g')+'">'+tk(p-e)+'</b></div></div>'}
 function txRow(x){var pr=x.kind==='profit',op=x.type==='op';return '<div class="row"><div><b class="'+(pr?'g':'r')+'">'+(op?(OPS[x.op]||'')+' · ':'')+(pr?'লাভ ':'খরচ ')+tk(x.amt)+'</b><small>'+x.date+(x.sale?' · বিক্রয় '+tk(x.sale):'')+(op&&x.rate?' · কমিশন '+bn(x.rate)+'%':'')+(x.note?' · '+esc(x.note):'')+'</small></div><button class="del" data-del="tx" data-id="'+x.id+'">🗑</button></div>'}
+var hist=null,SHOW=5;
+var newest=function(a,b){return b.date<a.date?-1:b.date>a.date?1:b.id-a.id};
+function monthList(key,list){return '<div class="card"><h2>এই মাসের তালিকা</h2>'+(list.length?list.slice(0,SHOW).map(txRow).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="'+key+'">আরও দেখুন (সব হিসাব) ›</button></div></div>'}
+function histView(){
+var list=S.tx.filter(function(x){return hist==='rc'?isRC(x):x.type===hist}).sort(newest),last='',h='';
+list.forEach(function(x){var m=x.date.slice(0,7);if(m!==last){if(last)h+='</div>';last=m;var q=m.split('-');h+='<div class="card"><h2>'+MN[+q[1]-1]+' '+bn(+q[0]).replace(/,/g,'')+'</h2>'}h+=txRow(x)});
+if(last)h+='</div>';
+return '<div class="seg"><button data-back="1">‹ ফিরে যান</button></div><div class="mn"><b>'+(hist==='rc'?'রিচার্জ':NAMES[hist])+' — সব হিসাব</b></div>'+(h||'<div class="card"><div class="empty">কিছু নেই</div></div>')}
 function txView(t){
 var X=t==='recharge'?'op':t,p=sum(t,'profit','amt')+(X!==t?sum(X,'profit','amt'):0),e=sum(t,'expense','amt')+(X!==t?sum(X,'expense','amt'):0),sl=sum(t,'profit','sale')+(X!==t?sum(X,'profit','sale'):0),L=mode.profit;
-var list=t==='recharge'?rcList():S.tx.filter(function(x){return x.type===t&&inMonth(x)}).sort(function(a,b){return b.date<a.date?-1:1});
+var list=t==='recharge'?rcList():S.tx.filter(function(x){return x.type===t&&inMonth(x)}).sort(newest);
 return '<div class="card"><h2>'+NAMES[t]+'</h2>'+(t==='recharge'?rcCards()+'</div>':'<div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(sl)+'</b></div><div class="st"><span>লাভ</span><b class="g">'+tk(p)+'</b></div><div class="st"><span>খরচ</span><b class="r">'+tk(e)+'</b></div><div class="st"><span>নিট লাভ</span><b class="'+(p-e<0?'r':'g')+'">'+tk(p-e)+'</b></div></div></div>')+
 '<div class="card"><div class="seg"><button data-k="p" class="'+(L?'on':'')+'">➕ লাভ</button><button data-k="e" class="'+(L?'':'on')+'">➖ খরচ</button></div>'+
 '<label>তারিখ</label>'+dateInput('d',draft.d||iso())+''+
 (L?'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+(draft.s||'')+'" placeholder="0">':'')+
 '<label>'+(L?'লাভ (টাকা)':'খরচ (টাকা)')+'</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'" placeholder="0">'+
 '<button class="add" id="addbtn">যোগ করুন</button></div>'+
-'<div class="card"><h2>এই মাসের তালিকা</h2>'+(list.length?list.map(txRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
+monthList(t==='recharge'?'rc':t,list)}
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var BK={gave:'বাকি দিলাম',got:'টাকা পেলাম',took:'বাকি নিলাম',paid:'টাকা দিলাম'};
 function balances(){var m={};S.baki.forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
@@ -164,7 +174,7 @@ OPK.map(function(k){return '<div class="row"><b>'+OPS[k]+'</b><span style="text-
 (ot?'<label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'" placeholder="যেমন: ফ্লেক্সিলোড, সিম বিক্রি"><label>লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'" placeholder="0">'
 :'<label>রিচার্জ বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+(draft.s||'')+'" placeholder="0"><label>কমিশন হার (%)</label><input type="number" inputmode="decimal" step="any" id="r" value="'+esc(rate)+'" placeholder="0"><div class="st" style="margin-top:14px"><span>আপনার লাভ (কমিশন)</span><b class="g" id="pvb">'+tk(pv)+'</b></div>')+
 '<button class="add" id="addbtn">যোগ করুন</button></div>'+
-'<div class="card"><h2>এই মাসের তালিকা</h2>'+(all.length?all.map(txRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
+monthList('rc',all)}
 function dayView(){
 var K=function(t){return t.type==='xbasha'||t.type==='house'?1:t.type==='xkisti'?2:t.type==='xother'?3:0};
 var D=dayDate,sale=0,pr=0,dc=[0,0,0,0],el=[];
