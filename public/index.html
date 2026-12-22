@@ -56,6 +56,7 @@ input:focus{border-color:var(--au);box-shadow:0 0 0 4px #c8963e2e;background:#ff
 .dp:focus-within .dv{border-color:var(--au);box-shadow:0 0 0 4px #c8963e2e;background:#fff}
 .dn .dp{flex:1;margin:0 8px}.dn .dp .dv{justify-content:center;padding:12px 8px;font-size:15px;font-weight:700;color:var(--nv2)}.dn .dp .dv:after{content:"";display:none}
 
+.zw{position:relative}.zs{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1px solid var(--bd);border-radius:14px;margin-top:4px;box-shadow:0 14px 28px -12px #0e1a4066;max-height:230px;overflow:auto}.zs:empty{display:none}.zs div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bd);font-size:16px}.zs div:last-child{border:0}.zs div:active{background:var(--soft)}.zs small{font-size:13px;white-space:nowrap}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal span{font-size:12px;color:var(--mu);padding-bottom:4px}
 .cal button{min-width:0;height:56px;padding:4px 0;border-radius:10px;border:1px solid var(--bd);background:#fff;color:var(--tx);font:inherit;font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;overflow:hidden}
@@ -92,6 +93,20 @@ function wireDate(box){
 var inp=box.querySelector('input'),dv=box.querySelector('.dv');
 inp.addEventListener('change',function(){dv.textContent=fmtDate(inp.value)});
 inp.addEventListener('click',function(){try{if(inp.showPicker)inp.showPicker()}catch(e){}})}
+function wireNames(inp){
+var box=$('#zs');
+function show(){
+var q=inp.value.trim().toLowerCase();box.innerHTML='';if(!q)return;
+var m=balances(),seen={},names=[];
+S.baki.slice().sort(function(a,b){return b.id-a.id}).forEach(function(x){var k=x.name.trim();if(k&&!seen[k]){seen[k]=1;names.push(k)}});
+var hit=names.filter(function(k){return k.toLowerCase().indexOf(q)>-1}).sort(function(a,b){return (a.toLowerCase().indexOf(q)!==0)-(b.toLowerCase().indexOf(q)!==0)}).slice(0,8);
+if(hit.length===1&&hit[0].toLowerCase()===q)return;
+box.innerHTML=hit.map(function(k){var v=m[k]||0;return '<div data-n="'+esc(k)+'"><b>'+esc(k)+'</b><small class="'+(v>0?'g':v<0?'r':'')+'">'+(v>0?'পাবো '+tk(v):v<0?'দেবো '+tk(-v):'হিসাব মেটানো')+'</small></div>'}).join('')}
+inp.addEventListener('input',show);
+inp.addEventListener('blur',function(){setTimeout(function(){box.innerHTML=''},200)});
+box.addEventListener('mousedown',function(e){e.preventDefault()});
+box.addEventListener('click',function(e){var d=e.target.closest('[data-n]');if(!d)return;inp.value=d.getAttribute('data-n');draft.z=inp.value;box.innerHTML=''});
+if(inp.value&&document.activeElement===inp)show()}
 function render(){
 nav();var h='',a=$('#app');
 if(hist){h=hist==='baki'?bakiHist():histView()}else if(tab==='baki'){h=bakiView()}else if(tab==='day'){h=dayView()}else{h=monthBar()+(tab==='home'?goBtns()+homeView():tab==='op'?opView():txView(tab))}
@@ -104,7 +119,7 @@ a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!co
 a.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(){keep();hist=b.dataset.more;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){hist=null;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){homeDate=b.dataset.cal;render()}});
-var f=$('#addbtn');if(f)f.onclick=add;
+var f=$('#addbtn');if(f)f.onclick=add;var zi=$('#z');if(zi&&tab==='baki')wireNames(zi);
 a.querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){keep();opSel=b.dataset.op;if(opSel==='ot')delete draft.s;render()}});
 a.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){dayMode=b.dataset.dm;draft={};render()}});
 a.querySelectorAll('[data-y]').forEach(function(b){b.onclick=function(){Y+=+b.dataset.y;render()}});
@@ -176,7 +191,7 @@ var names=bakiNames(m);
 var list=S.baki.slice().sort(function(a,b){return b.id-a.id}).slice(0,30);
 return '<div class="card"><div class="grid"><div class="st"><span>আমি পাবো</span><b class="g">'+tk(get)+'</b></div><div class="st"><span>আমি দেবো</span><b class="r">'+tk(give)+'</b></div></div></div>'+
 '<div class="card"><div class="seg">'+['gave','got','took','paid'].map(function(k){return '<button data-bk="'+k+'" class="'+(bkind===k?'on':'')+'">'+BK[k]+'</button>'}).join('')+'</div>'+
-'<label>তারিখ</label>'+dateInput('d',draft.d||iso())+'<label>নাম</label><input id="z" value="'+(draft.z||'')+'"><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
+'<label>তারিখ</label>'+dateInput('d',draft.d||iso())+'<label>নাম</label><div class="zw"><input id="z" autocomplete="off" value="'+esc(draft.z||'')+'"><div class="zs" id="zs"></div></div><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
 '<button class="add" id="addbtn">যোগ করুন</button></div>'+
 '<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.slice(0,SHOW).map(function(k){return dueRow(k,m[k])}).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব বাকি) ›</button></div></div>'+
 '<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
