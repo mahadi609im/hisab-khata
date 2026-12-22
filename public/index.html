@@ -88,7 +88,7 @@ inp.addEventListener('change',function(){dv.textContent=fmtDate(inp.value)});
 inp.addEventListener('click',function(){try{if(inp.showPicker)inp.showPicker()}catch(e){}})}
 function render(){
 nav();var h='',a=$('#app');
-if(hist){h=histView()}else if(tab==='baki'){h=bakiView()}else if(tab==='day'){h=dayView()}else{h=monthBar()+(tab==='home'?goBtns()+homeView():tab==='op'?opView():txView(tab))}
+if(hist){h=hist==='baki'?bakiHist():histView()}else if(tab==='baki'){h=bakiView()}else if(tab==='day'){h=dayView()}else{h=monthBar()+(tab==='home'?goBtns()+homeView():tab==='op'?opView():txView(tab))}
 a.innerHTML=h;
 a.querySelectorAll('.dp').forEach(wireDate);
 a.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M+=+b.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}});
@@ -143,16 +143,24 @@ monthList(t==='recharge'?'rc':t,list)}
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var BK={gave:'বাকি দিলাম',got:'টাকা পেলাম',took:'বাকি নিলাম',paid:'টাকা দিলাম'};
 function balances(){var m={};S.baki.forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
+function bakiNames(m){var at={};S.baki.forEach(function(x){var k=x.name.trim();at[k]=Math.max(at[k]||0,x.id)});return Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001}).sort(function(a,b){return at[b]-at[a]})}
+function dueRow(k,v){return '<div class="row"><b>'+esc(k)+'</b><b class="'+(v>0?'g':'r')+'">'+(v>0?'পাবো ':'দেবো ')+tk(Math.abs(v))+'</b></div>'}
+function bakiRow(x){return '<div class="row"><div><b>'+esc(x.name)+'</b><small>'+BK[x.kind]+' · '+x.date+'</small></div><b>'+tk(x.amt)+'</b><button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'}
+function bakiHist(){
+var m=balances(),names=bakiNames(m),list=S.baki.slice().sort(newest),none='<div class="empty">কিছু নেই</div>';
+return '<div class="seg"><button data-back="1">‹ ফিরে যান</button></div>'+
+'<div class="card"><h2>সব বাকি</h2>'+(names.length?names.map(function(k){return dueRow(k,m[k])}).join(''):none)+'</div>'+
+'<div class="card"><h2>সব লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):none)+'</div>'}
 function bakiView(){
 var m=balances(),get=0,give=0;for(var k in m){if(m[k]>0)get+=m[k];else give-=m[k]}
-var names=Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001});
+var names=bakiNames(m);
 var list=S.baki.slice().sort(function(a,b){return b.id-a.id}).slice(0,30);
 return '<div class="card"><div class="grid"><div class="st"><span>আমি পাবো</span><b class="g">'+tk(get)+'</b></div><div class="st"><span>আমি দেবো</span><b class="r">'+tk(give)+'</b></div></div></div>'+
 '<div class="card"><div class="seg">'+['gave','got','took','paid'].map(function(k){return '<button data-bk="'+k+'" class="'+(bkind===k?'on':'')+'">'+BK[k]+'</button>'}).join('')+'</div>'+
 '<label>তারিখ</label>'+dateInput('d',draft.d||iso())+'<label>নাম</label><input id="z" value="'+(draft.z||'')+'"><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
 '<button class="add" id="addbtn">যোগ করুন</button></div>'+
-'<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.map(function(k){return '<div class="row"><b>'+esc(k)+'</b><b class="'+(m[k]>0?'g':'r')+'">'+(m[k]>0?'পাবো ':'দেবো ')+tk(Math.abs(m[k]))+'</b></div>'}).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'+
-'<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(function(x){return '<div class="row"><div><b>'+esc(x.name)+'</b><small>'+BK[x.kind]+' · '+x.date+'</small></div><b>'+tk(x.amt)+'</b><button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'}).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
+'<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.slice(0,SHOW).map(function(k){return dueRow(k,m[k])}).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব বাকি) ›</button></div></div>'+
+'<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
 var OPS={bl:'বাংলালিংক',rb:'রবি',at:'এয়ারটেল',ot:'অন্যান্য'},OPK=['bl','rb','at','ot'],opSel='bl';
 var HC=['দোকান','বাসা','কিস্তি','অন্যান্য'],HI=['🏪 ','🏠 ','💳 ','📦 '],HT=['xdokan','xbasha','xkisti','xother'],MS=['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'],OLDHC=['বাজার','বাসা ভাড়া','বিল','অন্যান্য'],hcSel=0,dayDate=iso(),dayMode='sale';
 function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
