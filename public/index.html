@@ -64,18 +64,12 @@ input:focus{border-color:var(--au);box-shadow:0 0 0 4px #c8963e2e;background:#ff
 .cal button small{font-size:10px;line-height:1.2;white-space:nowrap}
 .cal button.td{border-color:var(--au);border-width:2px}
 .cal button.on{background:#fff6df;border:2px solid var(--au)}
-
-/* বক্সের ডিজাইন */
-.st{--a:#2d429f;--a2:#1d2d78;border:1px solid color-mix(in srgb,var(--a) 22%,#fff);border-radius:20px;background:linear-gradient(150deg,#fff 20%,color-mix(in srgb,var(--a) 13%,#fff));box-shadow:0 10px 20px -10px color-mix(in srgb,var(--a) 40%,transparent),inset 0 1px 0 #fff;padding:15px 14px 14px}
-.st:has(>b.g){--a:#0b8f5a;--a2:#06663f}
-.st:has(>b.r){--a:#cf2e4e;--a2:#96183a}
-.st:before{left:14px;right:auto;top:0;bottom:auto;width:36px;height:4px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,var(--a),var(--a2))}
-.st>span{color:color-mix(in srgb,var(--a2) 75%,#555);font-weight:600}
-.st>b{font-size:24px;overflow-wrap:anywhere}
+.bh{border-bottom:1px solid var(--bd)}.bh:last-of-type{border:0}.bh summary{display:flex;justify-content:space-between;gap:8px;padding:12px 0;cursor:pointer;list-style:none}.bh summary::-webkit-details-marker{display:none}.bh summary small{color:var(--mu)}
+.bhl{background:var(--soft);border-radius:12px;padding:4px 12px;margin-bottom:10px;max-height:180px;overflow:auto;font-size:13px}.bhl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
-<div class="hd" style="flex-wrap:wrap"><div lang="ar" dir="rtl" style="width:100%;position:relative;text-align:center;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:22px;line-height:1.6;color:#f3d27f">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1><small style="color:#f3d27f;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div>
+<div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1><small style="color:#f3d27f;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div>
 <button class="ib" id="prof" title="প্রোফাইল" aria-label="প্রোফাইল">👤</button><button class="ib" id="dl" title="ব্যাকআপ ডাউনলোড">💾</button></div>
 <div id="app"></div>
 <div class="nav" id="nav"></div>
@@ -205,7 +199,11 @@ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'
 var BK={gave:'বাকি দিলাম',got:'টাকা পেলাম',took:'বাকি নিলাম',paid:'টাকা দিলাম'};
 function balances(){var m={};S.baki.forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
 function bakiNames(m){var at={};S.baki.forEach(function(x){var k=x.name.trim();at[k]=Math.max(at[k]||0,x.id)});return Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001}).sort(function(a,b){return at[b]-at[a]})}
-function dueRow(k,v){return '<div class="row"><b>'+esc(k)+'</b><b class="'+(v>0?'g':'r')+'">'+(v>0?'পাবো ':'দেবো ')+tk(Math.abs(v))+'</b></div>'}
+function dueRow(k,v){
+var h=S.baki.filter(function(x){return x.name.trim()===k}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||b.id-a.id}).map(function(x){
+var up=(x.kind==='gave'||x.kind==='paid')===(v>0);
+return '<div><span>'+x.date+' · '+BK[x.kind]+'</span><b class="'+(up?'r':'g')+'">'+(up?'+ ':'− ')+tk(x.amt)+'</b></div>'}).join('');
+return '<details class="bh"><summary><b>'+esc(k)+' <small>▾</small></b><b class="'+(v>0?'g':'r')+'">'+(v>0?'পাবো ':'দেবো ')+tk(Math.abs(v))+'</b></summary><div class="bhl">'+h+'</div></details>'}
 function bakiRow(x){return '<div class="row"><div><b>'+esc(x.name)+'</b><small>'+BK[x.kind]+' · '+x.date+'</small></div><b>'+tk(x.amt)+'</b><button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'}
 function bakiHist(){
 var m=balances(),names=bakiNames(m),list=S.baki.slice().sort(newest),none='<div class="empty">কিছু নেই</div>';
@@ -248,11 +246,9 @@ monthList('rc',all)}
 function mbProfit(pre){return S.tx.reduce(function(a,x){return !DAYT[x.type]&&x.kind==='profit'&&String(x.date).indexOf(pre)===0?a+(+x.amt||0):a},0)}
 function mbCell(v,full){return '<div class="st"'+(full?' style="margin-top:12px"':'')+'><span>মোবাইল</span><b class="g">'+tk(v)+'</b></div>'}
 function totalCell(v){return '<div class="st" style="margin-top:12px"><span>মোট লাভ</span><b class="g">'+tk(v)+'</b></div>'}
-function topTotal(){var pre=Y+'-'+String(M+1).padStart(2,'0')+'-',a=0,ap=0,b=0,bp=0;
-S.tx.forEach(function(t){if(String(t.date).indexOf(pre)!==0||t.kind!=='profit')return;
-if(DAYT[t.type]){a+=+t.sale||0;ap+=+t.amt||0}else{b+=+t.sale||0;bp+=+t.amt||0}});
-var sec=function(n,sl,pf){return '<div style="font-weight:700;color:var(--nv);margin:0 0 8px">'+n+'</div><div class="grid" style="margin-bottom:16px"><div class="st"><span>বিক্রি</span><b class="pk">'+tk(sl)+'</b></div><div class="st"><span>লাভ</span><b class="g">'+tk(pf)+'</b></div></div>'};
-return '<div class="card"><h2>'+MN[M]+' '+bn(Y).replace(/,/g,'')+' এর মোট হিসাব</h2>'+sec('🏪 দোকান বিক্রি',a,ap)+sec('📱 মোবাইল',b,bp)+'<div class="st"><span>মোট লাভ</span><b class="g">'+tk(ap+bp)+'</b></div></div>'}
+function topTotal(){var pre=Y+'-'+String(M+1).padStart(2,'0')+'-',s=0,p=0,e=0;
+S.tx.forEach(function(t){if(String(t.date).indexOf(pre)!==0)return;if(t.kind==='profit'){s+=+t.sale||0;p+=+t.amt||0}else if(t.kind==='expense')e+=+t.amt||0});
+return '<div class="card"><h2>'+MN[M]+' '+bn(Y).replace(/,/g,'')+' এর মোট হিসাব</h2><div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(s)+'</b></div><div class="st"><span>মোট লাভ</span><b class="g">'+tk(p)+'</b></div><div class="st" style="grid-column:1/-1"><span>মোট খরচ</span><b class="r">'+tk(e)+'</b></div></div></div>'}
 /* হোম পেজ: দোকান, মোবাইল, খরচ, তারপর মোট লাভ */
 function homeSum(title,pre){var a=0,ap=0,b=0,bp=0,c=[0,0,0,0];
 S.tx.forEach(function(t){if(String(t.date).indexOf(pre)!==0)return;var sv=+t.sale||0,am=+t.amt||0;
@@ -319,6 +315,7 @@ var yr='';for(var i=0;i<12;i++){var q=pSum(prodF,Y+'-'+String(i+1).padStart(2,'0
 var form=sell?'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+esc(draft.s||'')+'" placeholder="0"><label>লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">':'<label>ক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">';
 return '<div class="seg"><button data-pb="1">‹ পন্য</button></div>'+
 '<div class="mn dn"><button data-pdd="-1">‹</button>'+dateInput('pdi',D)+'<button data-pdd="1">›</button></div>'+
+'<div class="card"><h2>মোট হিসাব</h2>'+pCards(pSum(prodF,''))+'</div>'+
 '<div class="card"><h2>'+f[2]+' '+f[1]+' — '+(D===iso()?'আজকের হিসাব':fmtDate(D)+' এর হিসাব')+'</h2>'+pCards(dT)+'</div>'+
 '<div class="card"><div class="seg"><button data-pk="sell" class="'+(sell?'on':'')+'">💰 বিক্রয়</button><button data-pk="buy" class="'+(sell?'':'on')+'">🛒 ক্রয়</button></div>'+form+(sell?'':'<label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'">')+'<button class="add" id="addbtn">'+(sell?'বিক্রয় ও লাভ যোগ করুন':'ক্রয় যোগ করুন')+'</button></div>'+
 '<div class="card"><h2>এই দিনের তালিকা</h2>'+(list.length?list.map(prodRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'+
