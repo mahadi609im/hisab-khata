@@ -939,4 +939,8 @@ render();
   if (!ACC || (!TOK && !OLDPIN)) showLogin(false); else setTimeout(sync, 800);
 })();
 </script>
+<script>
+/* বাটন বা ফোল্ডারে চাপ দিলে ভাইব্রেশন */
+document.addEventListener('click',function(e){if(navigator.vibrate&&e.target.closest&&e.target.closest('button,summary,[data-t],[data-dh],[data-n],[data-nd]'))navigator.vibrate(40)},true);
+</script>
 </body></html>
