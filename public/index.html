@@ -66,6 +66,7 @@ input:focus{border-color:var(--au);box-shadow:0 0 0 4px #c8963e2e;background:#ff
 .cal button.on{background:#fff6df;border:2px solid var(--au)}
 .bh{border-bottom:1px solid var(--bd)}.bh:last-of-type{border:0}.bh summary{display:flex;justify-content:space-between;gap:8px;padding:12px 0;cursor:pointer;list-style:none}.bh summary::-webkit-details-marker{display:none}.bh summary small{color:var(--mu)}
 .bhl{background:var(--soft);border-radius:12px;padding:4px 12px;margin-bottom:10px;max-height:180px;overflow:auto;font-size:13px}.bhl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0}
+.nav button{width:33.33%}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -88,8 +89,8 @@ var NAMES={bkash:'বিকাশ',nagad:'নগদ',recharge:'রিচার�
 var mode={profit:1},bkind='got',draft={},DAYT={day:1,xdokan:1,xbasha:1,xkisti:1,xother:1,house:1};
 var inMonth=function(t){var d=t.date.split('-');return +d[0]===Y&&+d[1]-1===M};
 function sum(type,kind,f){return S.tx.filter(function(t){return inMonth(t)&&t.kind===kind&&(type?t.type===type:!DAYT[t.type])}).reduce(function(a,t){return a+(+t[f]||0)},0)}
-var TABS=[['home','⌂','হোম'],['baki','বা','বাকি']];
-var TCOL={home:['#2d429f','#14215a','#e6ebfa'],bkash:['#e2136e','#a30b50','#fde6f1'],nagad:['#f26a21','#b94a10','#feeadd'],recharge:['#0e8aa8','#0a5f78','#dff3f8'],baki:['#2b2b2b','#000000','#e6e6e6']};
+var TABS=[['home','⌂','হোম'],['baki','বা','বাকি'],['namaz','🕌','নামাজ']];
+var TCOL={home:['#2d429f','#14215a','#e6ebfa'],bkash:['#e2136e','#a30b50','#fde6f1'],nagad:['#f26a21','#b94a10','#feeadd'],recharge:['#0e8aa8','#0a5f78','#dff3f8'],baki:['#2b2b2b','#000000','#e6e6e6'],namaz:['#0b7a52','#075038','#e2f4ec']};
 function nav(){$('#nav').innerHTML=TABS.map(function(t){var c=TCOL[t[0]];return '<button class="'+(tab===t[0]?'on':'')+'" data-t="'+t[0]+'" style="--c:'+c[0]+';--d:'+c[1]+';--t:'+c[2]+'"><i>'+t[1]+'</i><span>'+t[2]+'</span></button>'}).join('')}
 $('#nav').onclick=function(e){var b=e.target.closest('button');if(b){tab=b.dataset.t;hist=null;homeDate='';homeDet='';if(tab==='home')dayDate=iso();draft={};render();scrollTo(0,0)}};
 function monthBar(){return '<div class="mn"><button data-m="-1">‹</button><b>'+MN[M]+' '+bn(Y).replace(/,/g,'')+'</b><button data-m="1">›</button></div>'}
@@ -116,7 +117,7 @@ box.addEventListener('click',function(e){var d=e.target.closest('[data-n]');if(!
 if(inp.value&&document.activeElement===inp)show()}
 function render(){
 nav();var h='',a=$('#app');
-if(hist){h=hist==='baki'?bakiHist():histView()}else if(tab==='baki'){h=bakiView()}else if(tab==='home'){h=goBtns()+topTotal()+dayView()}else if(tab==='shop'){h=dayView()}else if(tab==='mb'){h='<div class="seg"><button data-go="home">‹ হোম</button></div><div class="card"><div class="seg" style="margin:0">'+['bkash','nagad','op'].map(function(k){return '<button data-go="'+k+'" style="background:'+TCOL[k==='op'?'recharge':k][0]+';color:#fff;border-color:transparent;font-weight:700;padding:18px 6px;font-size:17px">'+(k==='op'?'অপারেটর':NAMES[k])+'</button>'}).join('')+'</div></div>'+monthBar()+homeView()}else if(tab==='prod'){h=prodView()}else{h=(tab==='bkash'||tab==='nagad'||tab==='op'?'<div class="seg"><button data-go="mb">‹ মোবাইল</button></div>':'')+monthBar()+(tab==='op'?opView():txView(tab))}
+if(hist){h=hist==='baki'?bakiHist():histView()}else if(tab==='baki'){h=bakiView()}else if(tab==='namaz'){h=nzView()}else if(tab==='home'){h=goBtns()+topTotal()+dayView()}else if(tab==='shop'){h=dayView()}else if(tab==='mb'){h='<div class="seg"><button data-go="home">‹ হোম</button></div><div class="card"><div class="seg" style="margin:0">'+['bkash','nagad','op'].map(function(k){return '<button data-go="'+k+'" style="background:'+TCOL[k==='op'?'recharge':k][0]+';color:#fff;border-color:transparent;font-weight:700;padding:18px 6px;font-size:17px">'+(k==='op'?'অপারেটর':NAMES[k])+'</button>'}).join('')+'</div></div>'+monthBar()+homeView()}else if(tab==='prod'){h=prodView()}else{h=(tab==='bkash'||tab==='nagad'||tab==='op'?'<div class="seg"><button data-go="mb">‹ মোবাইল</button></div>':'')+monthBar()+(tab==='op'?opView():txView(tab))}
 a.innerHTML=h;
 a.querySelectorAll('.dp').forEach(wireDate);
 a.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M+=+b.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}});
@@ -126,7 +127,7 @@ a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!co
 a.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(){keep();hist=b.dataset.more;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){hist=null;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){homeDate=b.dataset.cal;render()}});
-var f=$('#addbtn');if(f)f.onclick=add;var zi=$('#z');if(zi&&tab==='baki')wireNames(zi);
+nzWire(a);var f=$('#addbtn');if(f)f.onclick=add;var zi=$('#z');if(zi&&tab==='baki')wireNames(zi);
 a.querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){keep();opSel=b.dataset.op;if(opSel==='ot')delete draft.s;render()}});
 a.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){dayMode=b.dataset.dm;draft={};render()}});
 a.querySelectorAll('[data-y]').forEach(function(b){b.onclick=function(){Y+=+b.dataset.y;render()}});
@@ -144,6 +145,42 @@ var hd=$('#hd');if(hd)hd.onchange=function(){if(hd.value){homeDate=hd.value;rend
 var dd=$('#dd');if(dd)dd.onchange=function(){if(dd.value){dayDate=dd.value;draft={};render()}};
 if(tab==='op'){var si=$('#s'),ri=$('#r');if(si&&ri){si.oninput=ri.oninput=opPrev}}
 }
+/* নামাজ: প্রতি দিনের একটি রেকর্ড {id,date,w:[৫ ওয়াক্ত],at} */
+var WQ=['ফজর','যোহর','আসর','মাগরিব','এশা'],nzDate='';
+function nzRec(d){return (S.namaz||[]).filter(function(x){return x.date===d})[0]}
+function nzCount(pre){return (S.namaz||[]).reduce(function(t,x){return String(x.date).indexOf(pre)===0?t+x.w.filter(Boolean).length:t},0)}
+/* প্রথম টিক দেওয়া দিন থেকে আজ পর্যন্ত, দিনে ৫ ওয়াক্ত */
+function nzTotal(pre){
+var f=(S.namaz||[]).filter(function(x){return x.w.some(Boolean)}).map(function(x){return x.date}).sort()[0];if(!f)return 0;
+var end=iso();(S.namaz||[]).forEach(function(x){if(x.w.some(Boolean)&&x.date>end)end=x.date});
+var n=0,d=f;while(d<=end){if(d.indexOf(pre)===0)n+=5;d=shiftDay(d,1)}return n}
+function nzOf(pre){var t=nzTotal(pre);return t?bn(t)+' ওয়াক্তের মধ্যে '+bn(nzCount(pre))+' ওয়াক্ত':'০ ওয়াক্ত'}
+var AM=[['ist','ইস্তিগফার'],['dur','দুরুদ']];
+function amSum(k,pre){
+var L=(S.namaz||[]).filter(function(x){return x[k]===0||x[k]===1});if(!L.length)return [0,0];
+var f=L.map(function(x){return x.date}).sort()[0],end=iso();L.forEach(function(x){if(x.date>end)end=x.date});
+var t=0,d=f;while(d<=end){if(d.indexOf(pre)===0)t++;d=shiftDay(d,1)}
+var y=L.filter(function(x){return x[k]===1&&x.date.indexOf(pre)===0}).length;return [y,t-y]}
+function amText(pre){return AM.map(function(a){var v=amSum(a[0],pre);return '<small style="display:block;margin-top:6px;font-size:13px;color:var(--mu)">'+a[1]+': '+bn(v[0]+v[1])+' দিনের মধ্যে পড়েছি '+bn(v[0])+' দিন, পড়িনি '+bn(v[1])+' দিন</small>'}).join('')}
+function amCard(r,mp){
+var days=function(k,pre){return bn((S.namaz||[]).filter(function(x){return x[k]===1&&String(x.date).indexOf(pre)===0}).length)};
+return '<div class="card"><h2>ইস্তিগফার ও দুরুদ</h2>'+AM.map(function(a){var v=r?r[a[0]]:undefined;return '<label>'+a[1]+' <small>(এই মাসে '+days(a[0],mp+'-')+' দিন · বছরে '+days(a[0],Y+'-')+' দিন)</small></label><div class="seg" style="margin:0"><button data-am="'+a[0]+'" data-v="1" class="'+(v===1?'on':'')+'">পড়েছি</button><button data-am="'+a[0]+'" data-v="0" class="'+(v===0?'on':'')+'">পড়িনি</button></div>'}).join('')+'</div>'}
+function nzView(){
+var D=nzDate||iso(),r=nzRec(D),w=r?r.w:[],yy=bn(Y).replace(/,/g,''),mp=Y+'-'+String(M+1).padStart(2,'0'),days=new Date(Y,M+1,0).getDate(),ml='',yl='';
+for(var i=days;i>0;i--){var d=mp+'-'+String(i).padStart(2,'0'),x=nzRec(d);if(x){var c=x.w.filter(Boolean).length;ml+='<div class="row" data-nd="'+d+'"><b>'+bn(i)+' '+MN[M]+'</b><b class="'+(c===5?'g':'r')+'">'+bn(c)+'/৫</b></div>'}}
+for(var j=0;j<12;j++){var k=Y+'-'+String(j+1).padStart(2,'0')+'-',t=nzTotal(k);if(t)yl+='<div class="row"><b>'+MN[j]+'</b><b>'+bn(nzCount(k))+' / '+bn(t)+' ওয়াক্ত</b></div>'}
+var none='<div class="empty">কিছু নেই</div>';
+return '<div class="mn dn"><button data-ns="-1">‹</button>'+dateInput('nzd',D)+'<button data-ns="1">›</button></div>'+
+'<div class="card"><h2>🕌 '+(D===iso()?'আজকের নামাজ':fmtDate(D))+' — '+bn(w.filter(Boolean).length)+'/৫</h2><div class="seg" style="margin:0">'+WQ.map(function(q,i){return '<button data-wq="'+i+'" class="'+(w[i]?'on':'')+'">'+(w[i]?'✓ ':'')+q+'</button>'}).join('')+'</div></div>'+amCard(r,mp)+
+monthBar()+'<div class="card"><h2>মাসিক হিসাব</h2><div class="st" style="margin-bottom:8px"><span>পড়েছি</span><b style="font-size:19px">'+nzOf(mp+'-')+'</b>'+amText(mp+'-')+'</div>'+(ml||none)+'</div>'+
+'<div class="mn"><button data-y="-1">‹</button><b>'+yy+' সাল</b><button data-y="1">›</button></div>'+
+'<div class="card"><h2>বার্ষিক হিসাব</h2><div class="st" style="margin-bottom:8px"><span>পড়েছি</span><b style="font-size:19px">'+nzOf(Y+'-')+'</b>'+amText(Y+'-')+'</div>'+(yl||none)+'</div>'}
+function nzWire(a){
+a.querySelectorAll('[data-am]').forEach(function(b){b.onclick=function(){var D=nzDate||iso(),r=nzRec(D);if(!r){if(!Array.isArray(S.namaz))S.namaz=[];r={id:'n'+D,date:D,w:[0,0,0,0,0]};S.namaz.push(r)}r[b.dataset.am]=+b.dataset.v;r.at=Date.now();save();render()}});
+a.querySelectorAll('[data-wq]').forEach(function(b){b.onclick=function(){var D=nzDate||iso(),r=nzRec(D);if(!r){if(!Array.isArray(S.namaz))S.namaz=[];r={id:'n'+D,date:D,w:[0,0,0,0,0]};S.namaz.push(r)}var i=+b.dataset.wq;r.w[i]=r.w[i]?0:1;r.at=Date.now();save();render()}});
+a.querySelectorAll('[data-ns]').forEach(function(b){b.onclick=function(){nzDate=shiftDay(nzDate||iso(),+b.dataset.ns);var p=nzDate.split('-');Y=+p[0];M=+p[1]-1;render()}});
+a.querySelectorAll('[data-nd]').forEach(function(b){b.onclick=function(){nzDate=b.dataset.nd;render();scrollTo(0,0)}});
+var e=a.querySelector('#nzd');if(e)e.onchange=function(){if(e.value){nzDate=e.value;var p=nzDate.split('-');Y=+p[0];M=+p[1]-1;render()}}}
 function keep(){['d','s','a','n','z','r'].forEach(function(i){var e=$('#'+i);if(e)draft[i]=e.value})}
 var homeDate='';
 function calGrid(sel){var pre=Y+'-'+String(M+1).padStart(2,'0')+'-',day={},i;
@@ -465,7 +502,7 @@ render();
     var c = cloud(), m = mk() || { mod: 0, sync: 0 };
     if (c.err) return { cls: "err", text: c.err };
     if (m.mod > m.sync) return { cls: "wait", text: "সেভ বাকি, একটু পরে হবে" };
-    if (!c.saved && !(S.tx.length || S.baki.length)) return { cls: "ok", text: "এখনো কোনো হিসাব যোগ হয়নি" };
+    if (!c.saved && !(S.tx.length || S.baki.length || (S.namaz || []).length)) return { cls: "ok", text: "এখনো কোনো হিসাব যোগ হয়নি" };
     if (!c.saved && !c.seen) return { cls: "wait", text: "যাচাই হচ্ছে…" };
     return { cls: "ok", text: "সব হিসাব Cloudflare-এ সেভ আছে" };
   }
@@ -578,12 +615,17 @@ render();
     try {
       var old = localStorage.getItem("msk");
       if (old) localStorage.setItem(PRE, old);
-      S = { tx: p.tx, baki: p.baki, profile: p.profile, prod: Array.isArray(p.prod) ? p.prod : [] };
+      S = { tx: p.tx, baki: p.baki, profile: p.profile, prod: Array.isArray(p.prod) ? p.prod : [], namaz: Array.isArray(p.namaz) ? p.namaz : [] };
       if (!store()) return false;
       setMk({ mod: r.ts, sync: r.ts });
       redraw();
       return true;
     } catch (e) { return false; }
+  }
+  function mergeNz(a, b) {
+    var m = {};
+    (a || []).concat(b || []).forEach(function (x) { if (x && x.date && (!m[x.date] || (x.at || 0) > (m[x.date].at || 0))) m[x.date] = x; });
+    return Object.keys(m).map(function (k) { return m[k]; });
   }
   function union(a, b) {
     var seen = {}, out = [];
@@ -595,14 +637,14 @@ render();
   /* both this phone and Cloudflare changed since the last sync: keep everything from both */
   function merge(r) {
     try { var old = localStorage.getItem("msk"); if (old) localStorage.setItem(PRE, old); } catch (e) {}
-    S = { tx: union(S.tx, r.payload.tx), baki: union(S.baki, r.payload.baki), profile: newer(S.profile, r.payload.profile), prod: union(S.prod, r.payload.prod) };
+    S = { tx: union(S.tx, r.payload.tx), baki: union(S.baki, r.payload.baki), profile: newer(S.profile, r.payload.profile), prod: union(S.prod, r.payload.prod), namaz: mergeNz(S.namaz, r.payload.namaz) };
     store();
     setMk({ mod: Date.now(), sync: r.ts });
     redraw();
   }
   function push(g) {
     var m = mk() || { mod: Date.now(), sync: 0 }, sent = m.mod || Date.now();
-    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki, profile: S.profile, prod: S.prod || [] } }, 15000).then(function (x) {
+    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki, profile: S.profile, prod: S.prod || [], namaz: S.namaz || [] } }, 15000).then(function (x) {
       if (g !== gen) return;
       if (x.code === 409) { busy = false; setTimeout(sync, 500); return; }
       if (x.code === 403 || x.code === 404) { busy = false; return expired(); }
