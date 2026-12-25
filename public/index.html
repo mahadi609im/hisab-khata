@@ -328,15 +328,24 @@ function saveCount(){var t=$('#cnt').value.trim(),a=parseFloat(t);if(t&&!(a>=0))
 S.cash=(S.cash||[]).filter(function(x){return !(x.kind==='count'&&x.date===dayDate)});if(t)S.cash.push({id:Date.now(),kind:'count',date:dayDate,amt:a});save();render()}
 function countBox(D,now){var c=cashCount(D),g=c?Math.round((c.amt-now)*100)/100:0,f=cashStart(),first=!f||D===f;
 return '<label>'+(first?'কেশ আছে (প্রথম দিনের শুরুর টাকা)':'কেশ আছে (গুনে যত টাকা পেলেন)')+'</label><input type="number" inputmode="decimal" id="cnt" value="'+(c?c.amt:'')+'" placeholder="0"><button class="add" id="cntbtn">কেশ আছে সেভ করুন</button>'+(c&&!first?'<div class="st" style="margin-top:12px"><span>'+(g<0?'কম আছে':g>0?'বেশি আছে':'হিসাব মিলেছে')+'</span><b class="'+(g<0?'r':'g')+'">'+tk(Math.abs(g))+'</b></div>':'')}
+function cashHist(D){var f=cashStart();if(!f||D<f)return '';
+var days={},add=function(d,t,v){if(d<f||d>D)return;var o=days[d]||(days[d]={});o[t]=(o[t]||0)+v};
+(S.cash||[]).forEach(function(x){if(x.kind!=='count')add(x.date,(x.kind==='in'?'➕ বিক্রি':'➖ খরচ')+(x.note?' ('+x.note+')':''),(x.kind==='in'?1:-1)*(+x.amt||0))});
+S.tx.forEach(function(x){if(!DAYT[x.type]&&x.kind==='profit'&&+x.amt)add(x.date,'➕ মোবাইল',+x.amt)});
+days[f]=days[f]||{};
+var line=function(n,v,c){return '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>'+n+'</span><span class="'+c+'">'+v+'</span></div>'};
+return '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">📜 হিস্ট্রি দেখুন</summary>'+Object.keys(days).sort().reverse().slice(0,30).map(function(d){var c=d===f&&cashCount(f);
+return '<div style="border-top:1px solid #8884;padding:10px 0"><b>'+fmtDate(d)+'</b>'+(d===f?line('শুরুর টাকা',tk(c?c.amt:0),''):line('আগের দিনের থাকবে',tk(cashBal(shiftDay(d,-1))),''))+
+Object.keys(days[d]).map(function(t){var v=days[d][t];return line(esc(t),tk(Math.abs(v)),v<0?'r':'g')}).join('')+line('<b>থাকবে</b>','<b>'+tk(cashBal(d))+'</b>','')+'</div>'}).join('')+'</details>'}
 function cashView(){var D=dayDate,f=cashStart(),i=0,o=0,L=(S.cash||[]).filter(function(x){return x.date===D&&x.kind!=='count'}).sort(function(a,b){return b.id-a.id});
 L.forEach(function(x){if(x.kind==='in')i+=+x.amt||0;else o+=+x.amt||0});
 var mp=f&&D>=f?mbProfit(D):0,now=cashBal(D),diff=Math.round((now-cashBal(shiftDay(D,-1)))*100)/100,inn=cashK==='in';
 var cmp=!f||D<=f?'আগের দিনের হিসাব নেই':diff?'আগের দিনের থেকে '+tk(Math.abs(diff))+(diff<0?' কম':' বেশি'):'আগের দিনের সমান';
 return '<div class="seg"><button data-go="home">‹ হোম</button></div>'+shopSeg()+'<div class="mn dn"><button data-dd="-1">‹</button>'+dateInput('dd',D)+'<button data-dd="1">›</button></div>'+
-'<div class="card"><div class="st"><span>কেশ থাকবে</span><b class="pk">'+tk(now)+'</b><small class="'+(diff<0&&D>f&&f?'r':'g')+'">'+cmp+'</small></div>'+countBox(D,now)+'<div class="grid" style="margin-top:12px"><div class="st"><span>কেশ টাকা গেছে</span><b class="r">'+tk(o)+'</b></div><div class="st"><span>কেশ যোগ হইছে</span><b class="g">'+tk(i+mp)+'</b><small>মোবাইলের লাভ '+tk(mp)+'</small></div></div></div>'+
-'<div class="card"><div class="seg"><button data-ck="in" class="'+(inn?'on':'')+'">➕ কেশ যোগ</button><button data-ck="out" class="'+(inn?'':'on')+'">➖ কেশ গেছে</button></div>'+(f?'':'<p>প্রথম দিন শুরুর টাকা “কেশ আছে” ঘরে লিখে সেভ করুন।</p>')+
-'<label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'"><button class="add" id="addbtn">'+(inn?'কেশ যোগ করুন':'কেশ খরচ লিখুন')+'</button></div>'+
-'<div class="card"><h2>এই দিনের তালিকা</h2>'+(L.length?L.map(function(x){var p=x.kind==='in';return '<div class="row"><div><b class="'+(p?'g':'r')+'">'+(p?'যোগ ':'গেছে ')+tk(x.amt)+'</b><small>'+esc(x.note||'')+'</small></div><button class="del" data-del="c" data-id="'+x.id+'">🗑</button></div>'}).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
+'<div class="card"><div class="st"><span>কেশ থাকবে</span><b class="pk">'+tk(now)+'</b><small class="'+(diff<0&&D>f&&f?'r':'g')+'">'+cmp+'</small></div>'+cashHist(D)+countBox(D,now)+'<div class="grid" style="margin-top:12px"><div class="st"><span>খরচ</span><b class="r">'+tk(o)+'</b></div><div class="st"><span>বিক্রি</span><b class="g">'+tk(i+mp)+'</b><small>মোবাইলের লাভ '+tk(mp)+'</small></div></div></div>'+
+'<div class="card"><div class="seg"><button data-ck="in" class="'+(inn?'on':'')+'">➕ বিক্রি</button><button data-ck="out" class="'+(inn?'':'on')+'">➖ খরচ</button></div>'+(f?'':'<p>প্রথম দিন শুরুর টাকা “কেশ আছে” ঘরে লিখে সেভ করুন।</p>')+
+'<label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'"><button class="add" id="addbtn">'+(inn?'বিক্রি যোগ করুন':'খরচ যোগ করুন')+'</button></div>'+
+'<div class="card"><h2>এই দিনের তালিকা</h2>'+(L.length?L.map(function(x){var p=x.kind==='in';return '<div class="row"><div><b class="'+(p?'g':'r')+'">'+(p?'বিক্রি ':'খরচ ')+tk(x.amt)+'</b><small>'+esc(x.note||'')+'</small></div><button class="del" data-del="c" data-id="'+x.id+'">🗑</button></div>'}).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'}
 function addCash(){var a=parseFloat($('#a').value);if(!(a>0)){alert('টাকার পরিমাণ দিন');return}
 if(!Array.isArray(S.cash))S.cash=[];S.cash.push({id:Date.now(),kind:cashK,date:dayDate,amt:a,note:$('#n').value.trim()});save();draft={};render()}
 function dayView(){
