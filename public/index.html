@@ -106,7 +106,7 @@ var MN=['জানুয়ারি','ফেব্রুয়ারি','ম�
 var today=new Date(),Y=today.getFullYear(),M=today.getMonth(),tab='home';
 var iso=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 var NAMES={bkash:'বিকাশ',nagad:'নগদ',recharge:'রিচার্জ'};
-var mode={profit:1},bkind='got',draft={},DAYT={day:1,xdokan:1,xbasha:1,xkisti:1,xother:1,house:1};
+var mode={profit:1},bkind='gave',draft={},DAYT={day:1,xdokan:1,xbasha:1,xkisti:1,xother:1,house:1};
 var inMonth=function(t){var d=t.date.split('-');return +d[0]===Y&&+d[1]-1===M};
 function sum(type,kind,f){return S.tx.filter(function(t){return inMonth(t)&&t.kind===kind&&(type?t.type===type:!DAYT[t.type])}).reduce(function(a,t){return a+(+t[f]||0)},0)}
 var TABS=[['home','⌂','হোম'],['baki','বা','বাকি'],['namaz','🕌','নামাজ']];
@@ -126,7 +126,7 @@ var box=$('#zs');
 function show(){
 var q=inp.value.trim().toLowerCase();box.innerHTML='';if(!q)return;
 var m=balances(),seen={},names=[];
-S.baki.slice().sort(function(a,b){return b.id-a.id}).forEach(function(x){var k=x.name.trim();if(k&&!seen[k]){seen[k]=1;names.push(k)}});
+bl().sort(function(a,b){return b.id-a.id}).forEach(function(x){var k=x.name.trim();if(k&&!seen[k]){seen[k]=1;names.push(k)}});
 var hit=names.filter(function(k){return k.toLowerCase().indexOf(q)>-1}).sort(function(a,b){return (a.toLowerCase().indexOf(q)!==0)-(b.toLowerCase().indexOf(q)!==0)}).slice(0,8);
 if(hit.length===1&&hit[0].toLowerCase()===q)return;
 box.innerHTML=hit.map(function(k){var v=m[k]||0;return '<div data-n="'+esc(k)+'"><b>'+esc(k)+'</b><small class="'+(v>0?'g':v<0?'r':'')+'">'+(v>0?'পাবো '+tk(v):v<0?'দেবো '+tk(-v):'হিসাব মেটানো')+'</small></div>'}).join('')}
@@ -139,13 +139,19 @@ function render(){
 nav();var h='',a=$('#app');
 if(hist){h=hist==='baki'?bakiHist():histView()}else if(tab==='baki'){h=bakiView()}else if(tab==='namaz'){h=nzView()}else if(tab==='home'){h=goBtns()+topTotal()+dayView()}else if(tab==='shop'){h=dayView()}else if(tab==='cash'){h=cashView()}else if(tab==='mb'){h='<div class="seg"><button data-go="home">‹ হোম</button></div><div class="card"><div class="seg" style="margin:0">'+['bkash','nagad','op'].map(function(k){return '<button data-go="'+k+'" style="background:'+TCOL[k==='op'?'recharge':k][0]+';color:#fff;border-color:transparent;font-weight:700;padding:18px 6px;font-size:17px">'+(k==='op'?'অপারেটর':NAMES[k])+'</button>'}).join('')+'</div></div>'+monthBar()+homeView()}else if(tab==='prod'){h=prodView()}else{h=(tab==='bkash'||tab==='nagad'||tab==='op'?'<div class="seg"><button data-go="mb">‹ মোবাইল</button></div>':'')+monthBar()+(tab==='op'?opView():txView(tab))}
 a.innerHTML=h;
+a.querySelectorAll('[data-bm]').forEach(function(b){b.onclick=function(){keep();delete draft.d;var y=+bm.slice(0,4),m=+bm.slice(5)-1+(+b.dataset.bm);bm=isoOf(new Date(y,m,1)).slice(0,7);render()}});
+loadThumbs(a);
+a.querySelectorAll('[data-sec]').forEach(function(b){b.onclick=function(){bsec=b.dataset.sec;bkind=bsec==='d'?'gave':'took';draft={};pend=null;render()}});
+var ph=a.querySelector('#ph');if(ph)ph.onchange=function(){pend=ph.files[0]||null;keep();render()};
+a.querySelectorAll('[data-see]').forEach(function(b){b.onclick=function(){showPhoto(+b.dataset.see)}});
+a.querySelectorAll('[data-up]').forEach(function(i){i.onchange=function(){if(i.files[0])savePhoto(+i.dataset.up,i.files[0])}});
 var cb=a.querySelector('#cntbtn');if(cb)cb.onclick=saveCount;
 a.querySelectorAll('[data-ck]').forEach(function(b){b.onclick=function(){keep();cashK=b.dataset.ck;render()}});
 a.querySelectorAll('.dp').forEach(wireDate);
 a.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M+=+b.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}});
 a.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){keep();mode.profit=b.dataset.k==='p'?1:0;render()}});
 a.querySelectorAll('[data-bk]').forEach(function(b){b.onclick=function(){keep();bkind=b.dataset.bk;render()}});
-a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('মুছে ফেলবেন?'))return;var id=+b.dataset.id;if(b.dataset.del==='tx')S.tx=S.tx.filter(function(x){return x.id!==id});else if(b.dataset.del==='c')S.cash=(S.cash||[]).filter(function(x){return x.id!==id});else if(b.dataset.del==='p')S.prod=(S.prod||[]).filter(function(x){return x.id!==id});else S.baki=S.baki.filter(function(x){return x.id!==id});save();render()}});
+a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('মুছে ফেলবেন?'))return;var id=+b.dataset.id;if(b.dataset.del==='tx')S.tx=S.tx.filter(function(x){return x.id!==id});else if(b.dataset.del==='c')S.cash=(S.cash||[]).filter(function(x){return x.id!==id});else if(b.dataset.del==='p')S.prod=(S.prod||[]).filter(function(x){return x.id!==id});else{S.baki=S.baki.filter(function(x){return x.id!==id});memo('readwrite',function(o){o.delete(id)})}save();render()}});
 a.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(){keep();hist=b.dataset.more;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){hist=null;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){homeDate=b.dataset.cal;render()}});
@@ -227,7 +233,7 @@ var sale=sum(0,'profit','sale'),pr=sum(0,'profit','amt'),ex=sum(0,'expense','amt
 var ys=0,yp=0,ye=0;S.tx.forEach(function(t){if(DAYT[t.type]||+t.date.split('-')[0]!==Y)return;if(t.kind==='profit'){ys+=+t.sale||0;yp+=+t.amt||0}else if(t.kind==='expense')ye+=+t.amt||0});
 var cats=[];['bkash','nagad','recharge'].forEach(function(t){cats.push([NAMES[t],sum(t,'profit','amt')+(t==='recharge'?sum('op','profit','amt'):0),{bkash:'#3a52c4',nagad:'#c8963e',recharge:'#0e8aa8'}[t]])});cats.push(['মোট খরচ',ex,'#cf2e4e']);
 var mx=Math.max.apply(null,cats.map(function(c){return c[1]}).concat([1]));
-return '<div class="card"><div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(sale)+'</b></div><div class="st"><span>মোট লাভ</span><b class="g">'+tk(pr)+'</b></div><div class="st"><span>মোট খরচ</span><b class="r">'+tk(ex)+'</b></div><div class="st"><span>বাকি</span><b class="pk">'+tk((function(){var m=balances(),t=0;for(var k in m)if(m[k]>0)t+=m[k];return t})())+'</b></div></div></div>'+
+return '<div class="card"><div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(sale)+'</b></div><div class="st"><span>মোট লাভ</span><b class="g">'+tk(pr)+'</b></div><div class="st"><span>মোট খরচ</span><b class="r">'+tk(ex)+'</b></div><div class="st"><span>বাকি</span><b class="pk">'+tk((function(){var t=0;['d','n'].forEach(function(c){var m=balances(c);for(var k in m)if(m[k]>0)t+=m[k]});return t})())+'</b></div></div></div>'+
 todayCard()+'<div class="card"><h2>মাসিক লাভ ও খরচের চার্ট</h2><div class="chart">'+cats.map(function(c){return '<div class="col">'+(c[1]?bn(c[1]):'')+'<div class="bar" style="height:'+(c[1]/mx*85)+'%;background:'+c[2]+'"></div></div>'}).join('')+'</div><div class="lb">'+cats.map(function(c){return '<span>'+c[0]+'</span>'}).join('')+'</div></div>'+
 '<div class="mn"><button data-y="-1">‹</button><b>'+bn(Y).replace(/,/g,'')+' সাল</b><button data-y="1">›</button></div>'+
 '<div class="card"><h2>বার্ষিক হিসাব</h2><div class="grid"><div class="st"><span>বছরের বিক্রয়</span><b class="pk">'+tk(ys)+'</b></div><div class="st"><span>বছরের লাভ</span><b class="g">'+tk(yp)+'</b></div><div class="st"><span>বছরের খরচ</span><b class="r">'+tk(ye)+'</b></div><div class="st"><span>নিট লাভ</span><b class="'+(yp-ye<0?'r':'g')+'">'+tk(yp-ye)+'</b></div></div></div>'}
@@ -256,29 +262,60 @@ return '<div class="card"><h2>'+NAMES[t]+'</h2>'+(t==='recharge'?rcCards()+'</di
 monthList(t==='recharge'?'rc':t,list)}
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var BK={gave:'বাকি দিলাম',got:'টাকা পেলাম',took:'বাকি নিলাম',paid:'টাকা দিলাম'};
-function balances(){var m={};S.baki.forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
-function bakiNames(m){var at={};S.baki.forEach(function(x){var k=x.name.trim();at[k]=Math.max(at[k]||0,x.id)});return Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001}).sort(function(a,b){return at[b]-at[a]})}
+var bsec='d',pend=null;
+function bl(sec){return S.baki.filter(function(x){return (x.kind==='gave'||x.kind==='got'?'d':'n')===(sec||bsec)})}
+var BC={d:'#15803d',n:'#c2410c'};
+function bakiSeg(){return '<div style="display:flex;gap:10px;margin:0 0 12px">'+[['d','⬆️ বাকি দিলাম'],['n','⬇️ বাকি নিলাম']].map(function(f){var c=BC[f[0]],on=bsec===f[0];
+return '<button data-sec="'+f[0]+'" style="flex:1;padding:14px 6px;border-radius:14px;font:inherit;font-weight:700;border:2px solid '+c+';background:'+(on?c:c+'22')+';color:'+(on?'#fff':c)+'">'+f[1]+'</button>'}).join('')+'</div>'}
+/* মেমোর ছবি আলাদা IndexedDB-তে থাকে (শুধু এই ফোনে) */
+function memo(mode,fn){var r=indexedDB.open('msk_memo',1);r.onupgradeneeded=function(){r.result.createObjectStore('p')};
+r.onerror=function(){alert('ছবি রাখা যাচ্ছে না')};
+r.onsuccess=function(){var t=r.result.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=function(){r.result.close();if(q&&q.done)q.done(q.result)};t.onerror=t.onabort=function(){alert('ছবি সেভ হয়নি, ফোনের জায়গা দেখুন')}}}
+function savePhoto(id,file){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+var data=c.toDataURL('image/jpeg',.75);memo('readwrite',function(o){var q=o.put(data,id);q.done=function(){alert('ছবি জমা হয়েছে');render()};return q})};
+im.onerror=function(){alert('ছবিটি খোলা যাচ্ছে না')};im.src=u}
+function showPhoto(id){memo('readonly',function(o){var q=o.get(id);q.done=function(d){if(!d){alert('এই হিসাবে কোনো ছবি নেই');return}
+var v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:99;background:#000e;overflow:auto;padding:16px;text-align:center';
+v.innerHTML='<button class="add">বন্ধ করুন</button><img src="'+d+'" style="max-width:100%;margin:12px 0"><a href="'+d+'" download="memo-'+id+'.jpg" style="color:#fff">ছবি ডাউনলোড</a>';
+v.querySelector('button').onclick=function(){v.remove()};document.body.appendChild(v)};return q})}
+var bm=iso().slice(0,7);
+function monthNav(){return '<div class="mn"><button data-bm="-1">‹</button><b>'+MN[+bm.slice(5)-1]+' '+bm.slice(0,4)+'</b><button data-bm="1">›</button></div>'}
+function monthSum(){var g={};bl('n').forEach(function(x){var mo=x.date.slice(0,7);if(mo>bm)return;var k=x.name.trim(),o=g[k]||(g[k]={old:0,took:0,paid:0,n:0}),a=+x.amt||0;
+if(mo<bm)o.old+=x.kind==='took'?a:-a;else{o[x.kind]+=a;o.n++}});
+var line=function(t,v,c){return '<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+t+'</span><b class="'+(c||'')+'">'+tk(v)+'</b></div>'};
+var names=Object.keys(g).filter(function(k){return g[k].n||Math.abs(g[k].old)>0.001}),T=0,P=0;names.forEach(function(k){T+=g[k].took;P+=g[k].paid});
+return '<div class="card">'+monthNav()+line('এই মাসে বাকি নিলাম',T,'r')+line('এই মাসে টাকা দিলাম',P,'g')+'</div>'+(names.map(function(k){var o=g[k],v=o.old+o.took-o.paid;
+return '<div class="card" style="border-left:6px solid '+BC.n+'"><h2>'+esc(k)+'</h2>'+(Math.abs(o.old)>0.001?line('আগের মাসের বাকি',o.old):'')+line('বাকি নিলাম',o.took,'r')+line('টাকা দিলাম',o.paid,'g')+line(v<0?'বেশি দিয়েছি':'বাকি আছে',Math.abs(v),v>0?'r':'g')+'</div>'}).join('')||'<div class="card"><div class="empty">এই মাসে কিছু নেই</div></div>')}
+function memoView(){var list=bl().filter(function(x){return x.date.slice(0,7)===bm}).sort(newest),g={},m=balances();list.forEach(function(x){var k=x.name.trim();(g[k]||(g[k]=[])).push(x)});
+return '<div class="seg"><button data-back="1">‹ ফিরে যান</button></div><h2>🖼 বিল/মেমো ও হিস্টরি</h2>'+monthNav()+(Object.keys(g).map(function(k){var v=m[k]||0;
+return '<div class="card" style="border-left:6px solid '+BC.n+'"><h2>'+esc(k)+' · '+'মোট '+(v<0?'দেবো '+tk(-v):v>0?'পাবো '+tk(v):'পরিশোধ ✅')+'</h2>'+g[k].map(function(x){
+return '<div style="display:flex;align-items:center;gap:10px;border-top:1px solid #8884;padding:10px 0"><div style="flex:1"><b style="color:'+(x.kind==='took'?BC.n:BC.d)+'">'+BK[x.kind]+' '+tk(x.amt)+'</b><br><small>'+x.date+'</small> <button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'+
+'<img data-thumb="'+x.id+'" alt="মেমো" hidden style="width:64px;height:64px;object-fit:cover;border-radius:10px">'+
+'<label style="cursor:pointer;padding:10px;border:1px solid #8886;border-radius:10px"><span data-lab="'+x.id+'">📷 ছবি দিন</span><input type="file" accept="image/*" data-up="'+x.id+'" hidden></label></div>'}).join('')+'</div>'}).join('')||'<div class="card"><div class="empty">কিছু নেই</div></div>')}
+function loadThumbs(root){root.querySelectorAll('[data-thumb]').forEach(function(im){var id=+im.dataset.thumb;memo('readonly',function(o){var q=o.get(id);q.done=function(d){if(!d)return;im.src=d;im.hidden=false;im.onclick=function(){showPhoto(id)};root.querySelector('[data-lab="'+id+'"]').textContent='🔄 বদলান'};return q})})}
+function balances(sec){var m={};bl(sec).forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
+function bakiNames(m){var at={};bl().forEach(function(x){var k=x.name.trim();at[k]=Math.max(at[k]||0,x.id)});return Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001}).sort(function(a,b){return at[b]-at[a]})}
 function dueRow(k,v){
-var h=S.baki.filter(function(x){return x.name.trim()===k}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||b.id-a.id}).map(function(x){
+var h=bl().filter(function(x){return x.name.trim()===k}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||b.id-a.id}).map(function(x){
 var up=(x.kind==='gave'||x.kind==='paid')===(v>0);
 return '<div><span>'+x.date+' · '+BK[x.kind]+'</span><b class="'+(up?'r':'g')+'">'+(up?'+ ':'− ')+tk(x.amt)+'</b></div>'}).join('');
 return '<details class="bh"><summary><b>'+esc(k)+' <small>▾</small></b><b class="'+(v>0?'g':'r')+'">'+(v>0?'পাবো ':'দেবো ')+tk(Math.abs(v))+'</b></summary><div class="bhl">'+h+'</div></details>'}
 function bakiRow(x){return '<div class="row"><div><b>'+esc(x.name)+'</b><small>'+BK[x.kind]+' · '+x.date+'</small></div><b>'+tk(x.amt)+'</b><button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'}
-function bakiHist(){
-var m=balances(),names=bakiNames(m),list=S.baki.slice().sort(newest),none='<div class="empty">কিছু নেই</div>';
+function bakiHist(){if(bsec==='n')return memoView();
+var m=balances(),names=bakiNames(m),list=bl().sort(newest),none='<div class="empty">কিছু নেই</div>';
 return '<div class="seg"><button data-back="1">‹ ফিরে যান</button></div>'+
 '<div class="card"><h2>সব বাকি</h2>'+(names.length?names.map(function(k){return dueRow(k,m[k])}).join(''):none)+'</div>'+
 '<div class="card"><h2>সব লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):none)+'</div>'}
 function bakiView(){
-var m=balances(),get=0,give=0;for(var k in m){if(m[k]>0)get+=m[k];else give-=m[k]}
+var m=balances(),get=0,give=0;['d','n'].forEach(function(c){var q=balances(c);for(var k in q){if(q[k]>0)get+=q[k];else give-=q[k]}});
 var names=bakiNames(m);
-var list=S.baki.slice().sort(function(a,b){return b.id-a.id}).slice(0,SHOW);
-return '<div class="card"><div class="grid"><div class="st"><span>আমি পাবো</span><b class="g">'+tk(get)+'</b></div><div class="st"><span>আমি দেবো</span><b class="r">'+tk(give)+'</b></div></div></div>'+
-'<div class="card"><div class="seg">'+['gave','got','took','paid'].map(function(k){return '<button data-bk="'+k+'" class="'+(bkind===k?'on':'')+'">'+BK[k]+'</button>'}).join('')+'</div>'+
-'<label>তারিখ</label>'+dateInput('d',draft.d||iso())+'<label>নাম</label><div class="zw"><input id="z" autocomplete="off" value="'+esc(draft.z||'')+'"><div class="zs" id="zs"></div></div><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
-'<button class="add" id="addbtn">যোগ করুন</button></div>'+
-'<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.slice(0,SHOW).map(function(k){return dueRow(k,m[k])}).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব বাকি) ›</button></div></div>'+
-'<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব লেনদেন) ›</button></div></div>'}
+var list=bl().sort(function(a,b){return b.id-a.id}).slice(0,SHOW);
+return '<div class="card"><div class="grid"><div class="st"><span>আমি পাবো</span><b class="g">'+tk(get)+'</b></div><div class="st"><span>আমি দেবো</span><b class="r">'+tk(give)+'</b></div></div></div>'+bakiSeg()+
+'<div class="card"><div class="seg">'+(bsec==='d'?['gave','got']:['took','paid']).map(function(k){return '<button data-bk="'+k+'" class="'+(bkind===k?'on':'')+'">'+BK[k]+'</button>'}).join('')+'</div>'+
+'<label>তারিখ</label>'+dateInput('d',draft.d||(bsec==='n'&&bm!==iso().slice(0,7)?bm+'-01':iso()))+'<label>নাম</label><div class="zw"><input id="z" autocomplete="off" value="'+esc(draft.z||'')+'"><div class="zs" id="zs"></div></div><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
+(bsec==='n'?'<label style="display:block;cursor:pointer">📷 '+(pend?'ছবি বাছাই হয়েছে (বদলাতে চাপুন)':'বিল/রসিদের ছবি যোগ করুন')+'<input type="file" accept="image/*" id="ph" hidden></label>':'')+'<button class="add" id="addbtn">যোগ করুন</button>'+(bsec==='n'?'<div class="seg" style="margin:12px 0 0"><button data-more="baki">🖼 বিল/মেমো দেখুন ও হিস্টরি</button></div>':'')+'</div>'+
+(bsec==='n'?monthSum():'<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.slice(0,SHOW).map(function(k){return dueRow(k,m[k])}).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব বাকি) ›</button></div></div>'+
+'<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব লেনদেন) ›</button></div></div>')}
 var OPS={bl:'বাংলালিংক',rb:'রবি',at:'এয়ারটেল',ot:'অন্যান্য'},OPK=['bl','rb','at','ot'],opSel='bl';
 var HC=['দোকান','বাসা','কিস্তি','অন্যান্য'],HI=['🏪 ','🏠 ','💳 ','📦 '],HT=['xdokan','xbasha','xkisti','xother'],MS=['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'],OLDHC=['বাজার','বাসা ভাড়া','বিল','অন্যান্য'],hcSel=0,dayDate=iso(),dayMode='sale';
 function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -437,7 +474,7 @@ function add(){
 if(tab==='cash')return addCash();if(tab==='op')return addOp();if(tab==='shop')return addHouse();if(tab==='prod')return addProd();
 var d=$('#d').value||iso(),a=parseFloat($('#a').value);
 if(!(a>0)){alert('টাকার পরিমাণ দিন');return}
-if(tab==='baki'){var nm=$('#z').value.trim();if(!nm){alert('নাম দিন');return}S.baki.push({id:Date.now(),kind:bkind,date:d,name:nm,amt:a})}
+if(tab==='baki'){var nm=$('#z').value.trim();if(!nm){alert('নাম দিন');return}S.baki.push({id:Date.now(),kind:bkind,date:d,name:nm,amt:a});if(bsec==='n')bm=d.slice(0,7);if(bsec==='n'&&pend){savePhoto(S.baki[S.baki.length-1].id,pend);pend=null}}
 else{var s=$('#s');S.tx.push({id:Date.now(),type:tab,kind:mode.profit?'profit':'expense',date:d,sale:s?(parseFloat(s.value)||0):0,amt:a,note:''});var p=d.split('-');Y=+p[0];M=+p[1]-1}
 save();draft={};render()}
 function backup(){return JSON.stringify(S)}
