@@ -92,6 +92,8 @@ body:has(.nav .on[data-t="baki"]) #app>.card:first-child{margin-top:0;border-rad
 </head><body>
 <div class="hd"><div class="av">MS</div><div class="t"><h1>হিসাব খাতা</h1><small style="color:#f3d27f;font-weight:800;font-size:15px;letter-spacing:1.5px;opacity:1">MS ELECTRIC</small></div>
 <button class="ib" id="prof" title="প্রোফাইল" aria-label="প্রোফাইল"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6 8-6s8 2 8 6"/></svg></button><button class="ib" id="dl" title="ব্যাকআপ ডাউনলোড" aria-label="ব্যাকআপ ডাউনলোড"><svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h8V3M7 21v-7h10v7"/></svg></button></div>
+<input type="file" accept="image/*" id="fph" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
+<input type="file" accept="image/*" id="fup" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <div id="app"></div>
 <div class="nav" id="nav"></div>
 <script>
@@ -142,9 +144,9 @@ a.innerHTML=h;
 a.querySelectorAll('[data-bm]').forEach(function(b){b.onclick=function(){keep();delete draft.d;var y=+bm.slice(0,4),m=+bm.slice(5)-1+(+b.dataset.bm);bm=isoOf(new Date(y,m,1)).slice(0,7);render()}});
 loadThumbs(a);
 a.querySelectorAll('[data-sec]').forEach(function(b){b.onclick=function(){bsec=b.dataset.sec;bkind=bsec==='d'?'gave':'took';draft={};pend=null;render()}});
-var ph=a.querySelector('#ph');if(ph)ph.onchange=function(){pend=ph.files[0]||null;keep();render()};
+
 a.querySelectorAll('[data-see]').forEach(function(b){b.onclick=function(){showPhoto(+b.dataset.see)}});
-a.querySelectorAll('[data-up]').forEach(function(i){i.onchange=function(){if(i.files[0])savePhoto(+i.dataset.up,i.files[0])}});
+a.querySelectorAll('[data-up]').forEach(function(l){l.onclick=function(){upId=+l.dataset.up}});
 var cb=a.querySelector('#cntbtn');if(cb)cb.onclick=saveCount;
 a.querySelectorAll('[data-ck]').forEach(function(b){b.onclick=function(){keep();cashK=b.dataset.ck;render()}});
 a.querySelectorAll('.dp').forEach(wireDate);
@@ -262,7 +264,10 @@ return '<div class="card"><h2>'+NAMES[t]+'</h2>'+(t==='recharge'?rcCards()+'</di
 monthList(t==='recharge'?'rc':t,list)}
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var BK={gave:'বাকি দিলাম',got:'টাকা পেলাম',took:'বাকি নিলাম',paid:'টাকা দিলাম'};
-var bsec='d',pend=null;
+var bsec='d',pend=null,upId=0;
+/* ছবির input পেজে স্থায়ী থাকে, তাই স্ক্রিন আবার আঁকা হলেও বাছাই করা ছবি হারায় না */
+$('#fph').onchange=function(){var f=this.files[0];this.value='';if(f){pend=f;keep();render()}};
+$('#fup').onchange=function(){var f=this.files[0];this.value='';if(f&&upId)savePhoto(upId,f)};
 function bl(sec){return S.baki.filter(function(x){return (x.kind==='gave'||x.kind==='got'?'d':'n')===(sec||bsec)})}
 var BC={d:'#15803d',n:'#c2410c'};
 function bakiSeg(){return '<div style="display:flex;gap:10px;margin:0 0 12px">'+[['d','⬆️ বাকি দিলাম'],['n','⬇️ বাকি নিলাম']].map(function(f){var c=BC[f[0]],on=bsec===f[0];
@@ -295,7 +300,7 @@ return '<div class="seg"><button data-back="1">‹ ফিরে যান</butto
 return '<div class="card" style="border-left:6px solid '+BC.n+'"><h2>'+esc(k)+' · '+'মোট '+(v<0?'দেবো '+tk(-v):v>0?'পাবো '+tk(v):'পরিশোধ ✅')+'</h2>'+g[k].map(function(x){
 return '<div style="display:flex;align-items:center;gap:10px;border-top:1px solid #8884;padding:10px 0"><div style="flex:1"><b style="color:'+(x.kind==='took'?BC.n:BC.d)+'">'+BK[x.kind]+' '+tk(x.amt)+'</b><br><small>'+x.date+'</small> <button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'+
 '<img data-thumb="'+x.id+'" alt="মেমো" hidden style="width:64px;height:64px;object-fit:cover;border-radius:10px">'+
-'<label style="cursor:pointer;padding:10px;border:1px solid #8886;border-radius:10px"><span data-lab="'+x.id+'">📷 ছবি দিন</span><input type="file" accept="image/*" data-up="'+x.id+'" hidden></label></div>'}).join('')+'</div>'}).join('')||'<div class="card"><div class="empty">কিছু নেই</div></div>')}
+'<label for="fup" data-up="'+x.id+'" style="cursor:pointer;padding:10px;border:1px solid #8886;border-radius:10px"><span data-lab="'+x.id+'">📷 ছবি দিন</span></label></div>'}).join('')+'</div>'}).join('')||'<div class="card"><div class="empty">কিছু নেই</div></div>')}
 function loadThumbs(root){root.querySelectorAll('[data-thumb]').forEach(function(im){var id=+im.dataset.thumb;memo('readonly',function(o){var q=o.get(id);q.done=function(d){if(!d)return;im.src=d;im.hidden=false;im.onclick=function(){showPhoto(id)};root.querySelector('[data-lab="'+id+'"]').textContent='🔄 বদলান'};return q})})}
 function balances(sec){var m={};bl(sec).forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
 function bakiNames(m){var at={};bl().forEach(function(x){var k=x.name.trim();at[k]=Math.max(at[k]||0,x.id)});return Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001}).sort(function(a,b){return at[b]-at[a]})}
@@ -317,7 +322,7 @@ var list=bl().sort(function(a,b){return b.id-a.id}).slice(0,SHOW);
 return '<div class="card"><div class="grid"><div class="st"><span>আমি পাবো</span><b class="g">'+tk(get)+'</b></div><div class="st"><span>আমি দেবো</span><b class="r">'+tk(give)+'</b></div></div></div>'+bakiSeg()+
 '<div class="card"><div class="seg">'+(bsec==='d'?['gave','got']:['took','paid']).map(function(k){return '<button data-bk="'+k+'" class="'+(bkind===k?'on':'')+'">'+BK[k]+'</button>'}).join('')+'</div>'+
 '<label>তারিখ</label>'+dateInput('d',draft.d||(bsec==='n'&&bm!==iso().slice(0,7)?bm+'-01':iso()))+'<label>নাম</label><div class="zw"><input id="z" autocomplete="off" value="'+esc(draft.z||'')+'"><div class="zs" id="zs"></div></div><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
-(bsec==='n'?'<label style="display:block;cursor:pointer">📷 '+(pend?'ছবি বাছাই হয়েছে (বদলাতে চাপুন)':'বিল/রসিদের ছবি যোগ করুন')+'<input type="file" accept="image/*" id="ph" hidden></label>':'')+'<button class="add" id="addbtn">যোগ করুন</button>'+(bsec==='n'?'<div class="seg" style="margin:12px 0 0"><button data-more="baki">🖼 বিল/মেমো দেখুন ও হিস্টরি</button></div>':'')+'</div>'+
+(bsec==='n'?'<label for="fph" style="display:block;cursor:pointer">📷 '+(pend?'ছবি বাছাই হয়েছে (বদলাতে চাপুন)':'বিল/রসিদের ছবি যোগ করুন')+'</label>':'')+'<button class="add" id="addbtn">যোগ করুন</button>'+(bsec==='n'?'<div class="seg" style="margin:12px 0 0"><button data-more="baki">🖼 বিল/মেমো দেখুন ও হিস্টরি</button></div>':'')+'</div>'+
 (bsec==='n'?monthSum():'<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.slice(0,SHOW).map(function(k){return dueRow(k,m[k])}).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব বাকি) ›</button></div></div>'+
 '<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব লেনদেন) ›</button></div></div>')}
 var OPS={bl:'বাংলালিংক',rb:'রবি',at:'এয়ারটেল',ot:'অন্যান্য'},OPK=['bl','rb','at','ot'],opSel='bl';
