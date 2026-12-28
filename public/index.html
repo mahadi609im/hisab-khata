@@ -439,7 +439,7 @@ function pSum(f,pre){var b=0,s=0,p=0,e=0;(S.prod||[]).forEach(function(x){if(x.f
 function pCards(t){return '<div class="grid"><div class="st"><span>বিক্রয়</span><b class="pk">'+tk(t.s)+'</b></div><div class="st"><span>ক্রয়</span><b class="r">'+tk(t.b)+'</b></div><div class="st" style="grid-column:1/-1"><span>লাভ</span><b class="'+(t.p<0?'r':'g')+'">'+tk(t.p)+'</b></div><div class="st"><span>খরচ</span><b class="r">'+tk(t.e)+'</b></div><div class="st"><span>খরচ বাদে লাভ</span><b class="'+(t.p-t.e<0?'r':'g')+'">'+tk(t.p-t.e)+'</b></div></div>'}
 function prodRow(x){if(x.kind==='exp')return '<div class="row"><div><b class="r">💸 খরচ '+tk(x.amt)+'</b><small>'+esc(x.note||'')+'</small></div><button class="del" data-del="p" data-id="'+x.id+'">🗑</button></div>';var b=x.kind==='buy';return '<div class="row"><div><b class="'+(b?'r':'g')+'">'+(b?'🛒 ক্রয় '+tk(x.amt):'💰 বিক্রয় '+tk(x.sale))+'</b><small>'+(b?'':'লাভ '+tk(x.amt))+(x.note?(b?'':' · ')+esc(x.note):'')+'</small></div><button class="del" data-del="p" data-id="'+x.id+'">🗑</button></div>'}
 function prodView(){
-if(!prodF){return '<div class="seg"><button data-go="home">‹ হোম</button></div><div class="card"><h2>📦 পন্য</h2><div class="seg" style="margin:0;flex-direction:column">'+PF.map(function(f){return '<button data-pf="'+f[0]+'" style="display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:16px"><span>'+f[2]+' '+f[1]+'</span><small>মোট লাভ <b class="'+(pSum(f[0],'').p<0?'r':'g')+'">'+tk(pSum(f[0],'').p)+'</b></small></button>'}).join('')+'</div><small style="display:block;margin-top:10px;color:var(--mu)">এই হিসাব অন্য কোনো হিসাবের সাথে যুক্ত হয় না</small></div>'}
+if(!prodF){return '<div class="seg"><button data-go="home">‹ হোম</button></div><div class="card"><h2>📦 পন্য</h2><div class="seg" style="margin:0;flex-direction:column">'+PF.map(function(f){return '<button data-pf="'+f[0]+'" style="display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:16px"><span>'+f[2]+' '+f[1]+'</span><small>এই মাসের লাভ <b class="'+(pSum(f[0],iso().slice(0,7)).p<0?'r':'g')+'">'+tk(pSum(f[0],iso().slice(0,7)).p)+'</b></small></button>'}).join('')+'</div><small style="display:block;margin-top:10px;color:var(--mu)">এই হিসাব অন্য কোনো হিসাবের সাথে যুক্ত হয় না</small></div>'}
 var f=PF.filter(function(x){return x[0]===prodF})[0];if(!f){prodF='';return prodView()}
 var D=prodDate||iso(),mp=Y+'-'+String(M+1).padStart(2,'0'),dT=pSum(prodF,D),mT=pSum(prodF,mp),yT=pSum(prodF,''+Y);
 var list=(S.prod||[]).filter(function(x){return x.f===prodF&&x.date===D}).sort(newest),sell=prodK==='sell';
@@ -447,7 +447,7 @@ var yr='';for(var i=0;i<12;i++){var q=pSum(prodF,Y+'-'+String(i+1).padStart(2,'0
 var form=sell?'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+esc(draft.s||'')+'" placeholder="0"><label>লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">':'<label>'+(prodK==='exp'?'খরচ':'ক্রয়')+' (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">';
 return '<div class="seg"><button data-pb="1">‹ পন্য</button></div>'+
 '<div class="mn dn"><button data-pdd="-1">‹</button>'+dateInput('pdi',D)+'<button data-pdd="1">›</button></div>'+
-'<div class="card"><h2>মোট হিসাব</h2>'+pCards(pSum(prodF,''))+'</div>'+
+'<div class="card"><h2>মাসিক হিসাব — '+MN[+D.slice(5,7)-1]+' '+D.slice(0,4)+'</h2>'+pCards(pSum(prodF,D.slice(0,7)))+'</div>'+
 '<div class="card"><h2>'+f[2]+' '+f[1]+' — '+(D===iso()?'আজকের হিসাব':fmtDate(D)+' এর হিসাব')+'</h2>'+pCards(dT)+'</div>'+
 '<div class="card"><div class="seg"><button data-pk="sell" class="'+(sell?'on':'')+'">💰 বিক্রয়</button><button data-pk="buy" class="'+(prodK==='buy'?'on':'')+'">🛒 ক্রয়</button><button data-pk="exp" class="'+(prodK==='exp'?'on':'')+'">💸 খরচ</button></div>'+form+(sell?'':'<label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'">')+'<button class="add" id="addbtn">'+(sell?'বিক্রয় ও লাভ যোগ করুন':prodK==='exp'?'খরচ যোগ করুন':'ক্রয় যোগ করুন')+'</button></div>'+
 '<div class="card"><h2>এই দিনের তালিকা</h2>'+(list.length?list.map(prodRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'+
@@ -1028,6 +1028,6 @@ render();
 </script>
 <script>
 /* বাটন বা ফোল্ডারে চাপ দিলে ভাইব্রেশন */
-document.addEventListener('click',function(e){if(navigator.vibrate&&e.target.closest&&e.target.closest('button,summary,[data-t],[data-dh],[data-n],[data-nd]'))navigator.vibrate(40)},true);
+document.addEventListener('click',function(e){if(navigator.vibrate&&e.target.closest&&e.target.closest('button,summary,label,[data-go],[data-pf],[data-more],[data-sec],[data-t],[data-dh],[data-n],[data-nd]'))navigator.vibrate(60)},true);
 </script>
 </body></html>
