@@ -458,22 +458,21 @@ var L=(S.prod||[]).filter(function(x){return x.kind==='exp'&&x.date===D}).sort(n
 var cats=[['বিক্রয়',m.s,'#3a52c4'],['ক্রয়',m.b,'#e07a1f'],['লাভ',m.p,'#0b8f5a'],['খরচ',m.e,'#cf2e4e']];
 var mx=Math.max.apply(null,cats.map(function(c){return c[1]}).concat([1])),yr=monthRows('');
 return '<div class="seg"><button data-go="home">‹ হোম</button></div><div class="card"><h2>📦 পন্য</h2><div class="seg" style="margin:0">'+PF.map(function(f){return '<button data-pf="'+f[0]+'" style="font-size:18px;font-weight:700;padding:18px 6px">'+f[2]+' '+f[1]+'</button>'}).join('')+'</div><small style="display:block;margin-top:10px;color:var(--mu)">এই হিসাব অন্য কোনো হিসাবের সাথে যুক্ত হয় না</small></div>'+
-prodDateBar(D)+pAll(D===iso()?'আজকের হিসাব':fmtDate(D)+' এর হিসাব',D)+
-'<div class="card"><h2>💸 খরচ যোগ করুন</h2><label>খরচ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'"><button class="add" id="addbtn">খরচ যোগ করুন</button>'+(L.length?'<div style="margin-top:12px">'+L.map(prodRow).join('')+'</div>':'')+'</div>'+
+yearBar()+pAll('বার্ষিক হিসাব',Y+'-')+(yr?'<div class="card"><h2>মাস অনুযায়ী</h2>'+yr+'</div>':'')+
 monthBar()+pAll('মাসিক হিসাব',mp)+
 '<div class="card"><h2>মাসিক চার্ট</h2><div class="chart">'+cats.map(function(c){return '<div class="col">'+(c[1]?bn(c[1]):'')+'<div class="bar" style="height:'+(Math.max(0,c[1])/mx*85)+'%;background:'+c[2]+'"></div></div>'}).join('')+'</div><div class="lb">'+cats.map(function(c){return '<span>'+c[0]+'</span>'}).join('')+'</div></div>'+
-yearBar()+pAll('বার্ষিক হিসাব',Y+'-')+(yr?'<div class="card"><h2>মাস অনুযায়ী</h2>'+yr+'</div>':'')}
+prodDateBar(D)+'<div class="card"><h2>💸 খরচ যোগ করুন</h2><label>খরচ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'"><button class="add" id="addbtn">খরচ যোগ করুন</button>'+(L.length?'<div style="margin-top:12px">'+L.map(prodRow).join('')+'</div>':'')+'</div>'}
 function prodView(){
 var f=PF.filter(function(x){return x[0]===prodF})[0];if(!f){prodF='';return prodHome()}
 if(prodK==='exp')prodK='sell';
 var D=prodDate||iso(),mp=Y+'-'+String(M+1).padStart(2,'0'),sell=prodK==='sell';
 var list=(S.prod||[]).filter(function(x){return x.f===prodF&&x.kind!=='exp'&&x.date===D}).sort(newest),yr=monthRows(prodF);
 var form=sell?'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+esc(draft.s||'')+'" placeholder="0"><label>লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">':'<label>ক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'">';
-return '<div class="seg"><button data-pb="1">‹ পন্য</button></div>'+prodDateBar(D)+
-'<div class="card"><h2>'+f[2]+' '+f[1]+' — '+(D===iso()?'আজকের হিসাব':fmtDate(D)+' এর হিসাব')+'</h2>'+pCards(pSum(prodF,D))+'</div>'+
+return '<div class="seg"><button data-pb="1">‹ পন্য</button></div>'+monthBar()+'<div class="card"><h2>মাসিক হিসাব</h2>'+pCards(pSum(prodF,mp))+'</div>'+
+prodDateBar(D)+
 '<div class="card"><div class="seg"><button data-pk="sell" class="'+(sell?'on':'')+'">💰 বিক্রয়</button><button data-pk="buy" class="'+(sell?'':'on')+'">🛒 ক্রয়</button></div>'+form+'<button class="add" id="addbtn">'+(sell?'বিক্রয় ও লাভ যোগ করুন':'ক্রয় যোগ করুন')+'</button></div>'+
 '<div class="card"><h2>এই দিনের তালিকা</h2>'+(list.length?list.map(prodRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'+
-monthBar()+'<div class="card"><h2>মাসিক হিসাব</h2>'+pCards(pSum(prodF,mp))+'</div>'+
+'<div class="card"><h2>'+f[2]+' '+f[1]+' — '+(D===iso()?'আজকের হিসাব':fmtDate(D)+' এর হিসাব')+'</h2>'+pCards(pSum(prodF,D))+'</div>'+
 yearBar()+'<div class="card"><h2>বার্ষিক হিসাব</h2>'+pCards(pSum(prodF,''+Y))+(yr?'<div style="margin-top:8px">'+yr+'</div>':'')+'</div>'}
 function addProd(){
 var d=prodDate||iso(),ne=$('#n'),n=ne?ne.value.trim():'',a=parseFloat($('#a').value),sv=0;
@@ -1029,7 +1028,7 @@ render();
       '<div id="pwf" hidden><label for="pw0">বর্তমান পাসওয়ার্ড / PIN</label><input id="pw0" type="password" maxlength="64" autocomplete="current-password">' +
       '<label for="pw1">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pw1" type="password" maxlength="64" autocomplete="new-password">' +
       '<button class="add" id="pwb" type="button">পাসওয়ার্ড সেভ করুন</button></div>' +
-      '<div class="pfb"><button id="rst" type="button">ব্যাকআপ থেকে ফিরিয়ে আনুন</button><input id="rsf" type="file" accept=".json,application/json" hidden></div>' +
+      '<div class="pfb"><button id="rst" type="button">ব্যাকআপ থেকে ফিরিয়ে আনুন</button><input id="rsf" type="file" hidden></div>' +
       '<div class="err" id="pwm" role="status"></div>' +
       '<button class="pfo" id="pfx" type="button">লগআউট</button></div>';
     document.body.appendChild(o);
