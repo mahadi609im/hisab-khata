@@ -101,6 +101,7 @@ var $=function(s){return document.querySelector(s)};
 var S={tx:[],baki:[],prod:[]};
 try{var raw=localStorage.getItem('msk');if(raw)S=JSON.parse(raw)}catch(e){}
 if(!Array.isArray(S.prod))S.prod=[];
+function markDel(id){if(!S.del)S.del={};S.del[id]=Date.now()}
 function save(){try{localStorage.setItem('msk',JSON.stringify(S))}catch(e){}}
 var bn=function(n){return Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2})};
 var tk=function(n){return '৳ '+bn(n)};
@@ -153,7 +154,7 @@ a.querySelectorAll('.dp').forEach(wireDate);
 a.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M+=+b.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}});
 a.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){keep();mode.profit=b.dataset.k==='p'?1:0;render()}});
 a.querySelectorAll('[data-bk]').forEach(function(b){b.onclick=function(){keep();bkind=b.dataset.bk;render()}});
-a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('মুছে ফেলবেন?'))return;var id=+b.dataset.id;if(b.dataset.del==='tx')S.tx=S.tx.filter(function(x){return x.id!==id});else if(b.dataset.del==='c')S.cash=(S.cash||[]).filter(function(x){return x.id!==id});else if(b.dataset.del==='p')S.prod=(S.prod||[]).filter(function(x){return x.id!==id});else{S.baki=S.baki.filter(function(x){return x.id!==id});memo('readwrite',function(o){o.delete(id)})}save();render()}});
+a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('মুছে ফেলবেন?'))return;var id=+b.dataset.id;markDel(id);if(b.dataset.del==='tx')S.tx=S.tx.filter(function(x){return x.id!==id});else if(b.dataset.del==='c')S.cash=(S.cash||[]).filter(function(x){return x.id!==id});else if(b.dataset.del==='p')S.prod=(S.prod||[]).filter(function(x){return x.id!==id});else{S.baki=S.baki.filter(function(x){return x.id!==id});memo('readwrite',function(o){o.delete(id)})}save();render()}});
 a.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(){keep();hist=b.dataset.more;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){hist=null;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){homeDate=b.dataset.cal;render()}});
@@ -371,7 +372,7 @@ function shopSeg(){return '<div class="seg"><button data-go="shop" class="'+(tab
 var cashK='in';
 function cashCount(d){return (S.cash||[]).filter(function(x){return x.kind==='count'&&x.date===d}).sort(function(a,b){return b.id-a.id})[0]}
 function saveCount(){var t=$('#cnt').value.trim(),a=parseFloat(t);if(t&&!(a>=0)){alert('সঠিক টাকার পরিমাণ দিন');return}keep();
-S.cash=(S.cash||[]).filter(function(x){return !(x.kind==='count'&&x.date===dayDate)});if(t)S.cash.push({id:Date.now(),kind:'count',date:dayDate,amt:a});save();render()}
+S.cash=(S.cash||[]).filter(function(x){var old=x.kind==='count'&&x.date===dayDate;if(old)markDel(x.id);return !old});if(t)S.cash.push({id:Date.now(),kind:'count',date:dayDate,amt:a});save();render()}
 function countBox(D,now){var c=cashCount(D),g=c?Math.round((c.amt-now)*100)/100:0,f=cashStart(),first=!f||D===f;
 return '<label>'+(first?'কেশ আছে (প্রথম দিনের শুরুর টাকা)':'কেশ আছে (গুনে যত টাকা পেলেন)')+'</label><input type="number" inputmode="decimal" id="cnt" value="'+(c?c.amt:'')+'" placeholder="0"><button class="add" id="cntbtn">কেশ আছে সেভ করুন</button>'+(c&&!first?'<div class="st" style="margin-top:12px"><span>'+(g<0?'কম আছে':g>0?'বেশি আছে':'হিসাব মিলেছে')+'</span><b class="'+(g<0?'r':'g')+'">'+tk(Math.abs(g))+'</b></div>':'')}
 function cashHist(D){var f=cashStart();if(!f||D<f)return '';
@@ -609,14 +610,13 @@ render();
      Cloudflare (/api/data, APP_KEY, KV) does not exist in a preview, so login failed there.
      In preview the app now uses this small fake server inside the browser instead.
      On your real site nothing changes: the real Cloudflare Worker is used.
-     To force it anywhere (for example a Cloudflare preview URL), open the page with ?demo=1 */
+     Opening the page with ?demo=1 shows the safe demo mode (nothing is saved or uploaded). */
   var PREVIEW = false;
   try {
     PREVIEW = !window.V111 && (
       /^(file|about|blob|data):$/.test(location.protocol) ||
       /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ||
-      /(^|\.)(claude\.ai|claudeusercontent\.com)$/.test(location.hostname) ||
-      /[?&]demo=1(&|$)/.test(location.search));
+      /(^|\.)(claude\.ai|claudeusercontent\.com)$/.test(location.hostname));
   } catch (e) {}
   if (PREVIEW) {
     try {
@@ -707,7 +707,7 @@ render();
     try {
       var old = localStorage.getItem("msk");
       if (old) localStorage.setItem(PRE, old);
-      S = { tx: p.tx, baki: p.baki, profile: p.profile, prod: Array.isArray(p.prod) ? p.prod : [], namaz: Array.isArray(p.namaz) ? p.namaz : [], cash: Array.isArray(p.cash) ? p.cash : [] };
+      S = { tx: p.tx, baki: p.baki, profile: p.profile, prod: Array.isArray(p.prod) ? p.prod : [], namaz: Array.isArray(p.namaz) ? p.namaz : [], cash: Array.isArray(p.cash) ? p.cash : [], del: Object.assign({}, S.del, p.del) };
       if (!store()) return false;
       setMk({ mod: r.ts, sync: r.ts });
       redraw();
@@ -719,24 +719,26 @@ render();
     (a || []).concat(b || []).forEach(function (x) { if (x && x.date && (!m[x.date] || (x.at || 0) > (m[x.date].at || 0))) m[x.date] = x; });
     return Object.keys(m).map(function (k) { return m[k]; });
   }
-  function union(a, b) {
+  function union(a, b, del) {
     var seen = {}, out = [];
     (a || []).concat(b || []).forEach(function (x) {
-      if (x && x.id != null && !seen[x.id]) { seen[x.id] = 1; out.push(x); }
+      /* skip deleted items, unless restored from backup after the delete */
+      if (x && x.id != null && !seen[x.id] && !(del && del[x.id] > (x.r || 0))) { seen[x.id] = 1; out.push(x); }
     });
     return out;
   }
   /* both this phone and Cloudflare changed since the last sync: keep everything from both */
   function merge(r) {
     try { var old = localStorage.getItem("msk"); if (old) localStorage.setItem(PRE, old); } catch (e) {}
-    S = { tx: union(S.tx, r.payload.tx), baki: union(S.baki, r.payload.baki), profile: newer(S.profile, r.payload.profile), prod: union(S.prod, r.payload.prod), namaz: mergeNz(S.namaz, r.payload.namaz), cash: union(S.cash, r.payload.cash) };
+    var del = Object.assign({}, r.payload.del, S.del), q = r.payload;
+    S = { tx: union(S.tx, q.tx, del), baki: union(S.baki, q.baki, del), profile: newer(S.profile, q.profile), prod: union(S.prod, q.prod, del), namaz: mergeNz(S.namaz, q.namaz), cash: union(S.cash, q.cash, del), del: del };
     store();
     setMk({ mod: Date.now(), sync: r.ts });
     redraw();
   }
   function push(g) {
     var m = mk() || { mod: Date.now(), sync: 0 }, sent = m.mod || Date.now();
-    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki, profile: S.profile, prod: S.prod || [], namaz: S.namaz || [], cash: S.cash || [] } }, 15000).then(function (x) {
+    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki, profile: S.profile, prod: S.prod || [], namaz: S.namaz || [], cash: S.cash || [], del: S.del || {} } }, 15000).then(function (x) {
       if (g !== gen) return;
       if (x.code === 409) { busy = false; setTimeout(sync, 500); return; }
       if (x.code === 403 || x.code === 404) { busy = false; return expired(); }
@@ -749,7 +751,7 @@ render();
   }
   function sync() {
     clearTimeout(T); T = null;
-    if (!ACC || (!TOK && !OLDPIN) || busy) return;
+    if (DEMO || !ACC || (!TOK && !OLDPIN) || busy) return;
     if (!TOK) return upgrade();
     busy = true;
     var g = gen;
@@ -839,7 +841,12 @@ render();
       if (p1.length < 4) { m.textContent = "পাসওয়ার্ড দিন"; return; }
       m.textContent = ""; b.disabled = true; b.textContent = "যাচাই হচ্ছে…";
       call({ op: "login", email: e1, pin: p1 }).then(function (x) {
-        if (x.code === 200 && x.data && x.data.token) return finish(change, e1, x.data.token);
+        if (x.code === 200 && x.data && x.data.token) {
+          if (change && e1 !== ACC && !confirm("এই ইমেইলে আগে থেকেই খাতা আছে। দুই খাতার হিসাব এক হয়ে যাবে। চালিয়ে যাবেন?")) {
+            b.disabled = false; b.textContent = "ইমেইল সেট করুন"; return;
+          }
+          return finish(change, e1, x.data.token);
+        }
         if (x.code === 404) {
           if (p1.length >= 6) return stepNew(change, e1, p1);
           b.disabled = false; b.textContent = change ? "ইমেইল সেট করুন" : "ঢুকুন";
@@ -966,7 +973,29 @@ render();
     Q("#dl").onclick = function () { alert("ডেমো মোডে ব্যাকআপ বন্ধ"); };
     redraw(); scrollTo(0, 0);
   }
-  function exitDemo() { location.reload(); }   /* real data on this phone was never touched */
+  function exitDemo() { if (/[?&]demo=1/.test(location.search)) location.replace(location.pathname); else location.reload(); }   /* real data on this phone was never touched */
+
+  /* ---------- restore: adds missing items from a backup file, removes nothing ---------- */
+  function restore(text) {
+    var p = null; try { p = JSON.parse(text); } catch (e) {}
+    if (!okp(p)) { alert("এটি সঠিক ব্যাকআপ ফাইল নয়"); return; }
+    if (!confirm("ব্যাকআপের হিসাব যোগ করবেন? এখনকার কোনো হিসাব মুছবে না।")) return;
+    ["tx", "baki", "prod", "cash"].forEach(function (k) {
+      var have = {}, list = S[k] || [];
+      list.forEach(function (x) { have[x.id] = 1; });
+      (Array.isArray(p[k]) ? p[k] : []).forEach(function (x) {
+        if (!x || typeof x.id !== "number" || have[x.id] || typeof x.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return;
+        /* a newer cash count for the same day is kept */
+        if (k === "cash" && x.kind === "count" && list.some(function (y) { return y.kind === "count" && y.date === x.date; })) return;
+        have[x.id] = 1; x.r = Date.now(); list.push(x);
+      });
+      S[k] = list;
+    });
+    if (Array.isArray(p.namaz)) S.namaz = mergeNz(S.namaz, p.namaz);
+    S.profile = newer(S.profile, p.profile);
+    save(); closePanel(); redraw();
+    alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে");
+  }
 
   /* ---------- profile panel (👤) ---------- */
   function closePanel() { var o = Q("#pfo"); if (o) o.remove(); }
@@ -983,11 +1012,20 @@ render();
       '<div id="pwf" hidden><label for="pw0">বর্তমান পাসওয়ার্ড / PIN</label><input id="pw0" type="password" maxlength="64" autocomplete="current-password">' +
       '<label for="pw1">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pw1" type="password" maxlength="64" autocomplete="new-password">' +
       '<button class="add" id="pwb" type="button">পাসওয়ার্ড সেভ করুন</button></div>' +
+      '<div class="pfb"><button id="rst" type="button">ব্যাকআপ থেকে ফিরিয়ে আনুন</button><input id="rsf" type="file" accept=".json,application/json" hidden></div>' +
       '<div class="err" id="pwm" role="status"></div>' +
       '<button class="pfo" id="pfx" type="button">লগআউট</button></div>';
     document.body.appendChild(o);
     o.onclick = function (e) { if (e.target === o) closePanel(); };
     Q("#pfk").onclick = closePanel;
+    Q("#rst").onclick = function () { Q("#rsf").click(); };
+    Q("#rsf").onchange = function () {
+      var file = this.files[0]; this.value = "";
+      if (!file) return;
+      var rd = new FileReader();
+      rd.onload = function () { restore(rd.result); };
+      rd.readAsText(file);
+    };
     Q("#pfc").onclick = function () { showLogin(true); };
     Q("#pfx").onclick = logout;
     var pr = S.profile || {};
@@ -1028,7 +1066,8 @@ render();
 
   /* ---------- start ---------- */
   header();
-  if (!ACC || (!TOK && !OLDPIN)) showLogin(false); else setTimeout(sync, 800);
+  if (/[?&]demo=1(&|$)/.test(location.search)) enterDemo();
+  else if (!ACC || (!TOK && !OLDPIN)) showLogin(false); else setTimeout(sync, 800);
 })();
 </script>
 <script>
