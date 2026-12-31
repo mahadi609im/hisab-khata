@@ -598,7 +598,7 @@ var st=pnStock(),r=function(v){return Math.round(v*100)/100};
 var h='<div class="card"><h2>কেনা অনুযায়ী হিসাব</h2><div class="st"><span>এখন স্টকে আছে</span><b class="pk">'+bn(st.left)+' পিস</b></div>'+(st.over?'<div class="r">'+bn(st.over)+' পিস বেশি বিক্রি, পরের কেনা থেকে বাদ যাবে</div>':'')+'</div>';
 var N=st.lots.length;
 if(N){var i=pnI===null||pnI>=N?N-1:pnI,l=st.lots[i],x=l.x,left=l.q-l.used,nb=function(to,t){return '<button data-pni="'+to+'"'+(to<0||to>=N?' disabled style="opacity:.35"':'')+'>'+t+'</button>'};
-h+='<div class="mn">'+nb(i-1,'‹')+'<b>'+pnName(i+1)+'</b>'+nb(i+1,'›')+'</div><div class="card"><h2>'+pnName(i+1)+'ের হিসাব</h2><div style="color:var(--mu);margin-bottom:10px">কেনার তারিখ '+fmtDate(x.date)+' · '+bn(l.q)+' পিস · মোট '+bn(N)+'টি চালান</div><div class="grid">'+pCell('ক্রয়',x.amt,'r')+pCell('বিক্রয়',r(l.tk),'pk')+pCell('লাভ',r(l.p),l.p<0?'r':'g')+'<div class="st"><span>স্টক</span><b class="'+(left?'pk':'g')+'">'+bn(left)+' পিস</b><small>বিক্রি '+bn(l.used)+' পিস</small></div></div></div>'}
+h+='<div class="mn">'+nb(i-1,'‹')+'<b>'+pnName(i+1)+'</b>'+nb(i+1,'›')+'</div><div class="card"><h2>'+pnName(i+1)+'ের হিসাব</h2><div style="color:var(--mu);margin-bottom:10px">কেনার তারিখ '+fmtDate(x.date)+' · '+bn(l.q)+' পিস</div><div class="grid">'+pCell('ক্রয়',x.amt,'r')+pCell('বিক্রয়',r(l.tk),'pk')+pCell('লাভ',r(l.p),l.p<0?'r':'g')+'<div class="st"><span>স্টক</span><b class="'+(left?'pk':'g')+'">'+bn(left)+' পিস</b><small>বিক্রি '+bn(l.used)+' পিস</small></div></div></div>'}
 return h}
 function pnWire(a){a.querySelectorAll('[data-pni]').forEach(function(b){b.onclick=function(){keep();pnI=+b.dataset.pni;render()}});
 }
