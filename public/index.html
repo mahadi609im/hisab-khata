@@ -158,7 +158,7 @@ a.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!co
 a.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(){keep();hist=b.dataset.more;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){hist=null;render();scrollTo(0,0)}});
 a.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){homeDate=b.dataset.cal;render()}});
-nzWire(a);ltWire(a);var f=$('#addbtn');if(f)f.onclick=add;var zi=$('#z');if(zi&&tab==='baki')wireNames(zi);
+nzWire(a);ltWire(a);pnWire(a);var f=$('#addbtn');if(f)f.onclick=add;var zi=$('#z');if(zi&&tab==='baki')wireNames(zi);
 a.querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){keep();opSel=b.dataset.op;if(opSel==='ot')delete draft.s;render()}});
 a.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){dayMode=b.dataset.dm;draft={};render()}});
 a.querySelectorAll('[data-y]').forEach(function(b){b.onclick=function(){Y+=+b.dataset.y;render()}});
@@ -575,14 +575,37 @@ a.querySelectorAll('[data-le]').forEach(function(b){b.onclick=function(){var o=l
 a.querySelectorAll('[data-lo]').forEach(function(d){d.ontoggle=function(){ltOpen[d.dataset.lo]=d.open}});
 a.querySelectorAll('[data-la]').forEach(function(b){b.onclick=function(){ltAdd(b.dataset.la,+b.dataset.o||0)}});
 a.querySelectorAll('[data-lx]').forEach(function(b){b.onclick=function(){if(!confirm('এই অর্ডার আর এর সব হিসাব মুছবেন?'))return;var id=+b.dataset.lx;S.prod=S.prod.filter(function(x){var hit=x.id===id||x.oid===id;if(hit)markDel(x.id);return !hit});save();render()}})}
+/* ===== পানি: প্রতিবার কেনা অনুযায়ী হিসাব (আগের কেনা আগে শেষ হয়) ===== */
+function pnStock(){
+var all=(S.prod||[]).filter(function(x){return x.f==='pani'&&(x.kind==='buy'||x.kind==='sell')}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))||a.id-b.id});
+var lots=all.filter(function(x){return x.kind==='buy'&&x.qty>0}).map(function(x){return{x:x,used:0,tk:0,p:0}}),i=0,over=0;
+all.forEach(function(x){if(x.kind!=='sell'||!(x.qty>0))return;var n=x.qty;
+while(n>0&&i<lots.length){var l=lots[i],t=Math.min(n,l.x.qty-l.used);l.used+=t;l.tk+=(+x.sale||0)*t/x.qty;l.p+=(+x.amt||0)*t/x.qty;n-=t;if(l.used>=l.x.qty)i++}
+over+=n});
+return{lots:lots,over:over,left:lots.reduce(function(a,l){return a+l.x.qty-l.used},0),miss:all.filter(function(x){return !(x.qty>0)})}}
+var pnI=null;
+function pnName(n){return bn(n)+(['ম','য়','য়','র্থ','ম','ষ্ঠ','ম','ম','ম','ম'][n-1]||'তম')+' চালান'}
+function pnCards(){
+var st=pnStock(),r=function(v){return Math.round(v*100)/100};
+var h='<div class="card"><h2>কেনা অনুযায়ী হিসাব</h2><div class="st"><span>এখন স্টকে আছে</span><b class="pk">'+bn(st.left)+' পিস</b></div>'+(st.over?'<div class="r">'+bn(st.over)+' পিস বেশি বিক্রি, পরের কেনা থেকে বাদ যাবে</div>':'')+'</div>';
+var N=st.lots.length;
+if(N){var i=pnI===null||pnI>=N?N-1:pnI,l=st.lots[i],x=l.x,left=x.qty-l.used,nb=function(to,t){return '<button data-pni="'+to+'"'+(to<0||to>=N?' disabled style="opacity:.35"':'')+'>'+t+'</button>'};
+h+='<div class="mn">'+nb(i-1,'‹')+'<b>'+pnName(i+1)+'</b>'+nb(i+1,'›')+'</div><div class="card"><h2>'+pnName(i+1)+'ের হিসাব</h2><div style="color:var(--mu);margin-bottom:10px">কেনার তারিখ '+fmtDate(x.date)+' · '+bn(x.qty)+' পিস · মোট '+bn(N)+'টি চালান</div><div class="grid">'+pCell('ক্রয়',x.amt,'r')+pCell('বিক্রয়',r(l.tk),'pk')+pCell('লাভ',r(l.p),l.p<0?'r':'g')+'<div class="st"><span>স্টক</span><b class="'+(left?'pk':'g')+'">'+bn(left)+' পিস</b><small>বিক্রি '+bn(l.used)+' পিস</small></div></div></div>'}
+if(st.miss.length)h+='<div class="card"><h2>পিস লেখা নেই</h2><small style="color:var(--mu)">আগের হিসাবগুলোতে পিস লিখে সেভ করুন, তাহলে স্টকে ধরা হবে।</small>'+st.miss.map(function(x){var k='pn_'+x.id;
+return '<div class="row"><div><b>'+(x.kind==='buy'?'ক্রয় '+tk(x.amt):'বিক্রয় '+tk(x.sale))+'</b><small>'+fmtDate(x.date)+(x.note?' · '+esc(x.note):'')+'</small></div><span style="display:flex;gap:6px"><input data-lf="'+k+'" type="number" inputmode="numeric" placeholder="পিস" value="'+esc(draft[k]||'')+'" style="width:72px;padding:9px"><button data-pns="'+x.id+'" style="border:0;border-radius:12px;background:var(--nv2);color:#fff;font:inherit;padding:0 12px">সেভ</button></span></div>'}).join('')+'</div>';
+return h}
+function pnWire(a){a.querySelectorAll('[data-pni]').forEach(function(b){b.onclick=function(){keep();pnI=+b.dataset.pni;render()}});
+a.querySelectorAll('[data-pns]').forEach(function(b){b.onclick=function(){var id=+b.dataset.pns,q=Number(draft['pn_'+id]),x=(S.prod||[]).filter(function(y){return y.id===id})[0];
+if(!x||!(q>0)||q%1!==0){alert('সঠিক পিস সংখ্যা দিন');return}x.qty=q;x.r=Date.now();delete draft['pn_'+id];save();render()}})}
 function prodView(){
 if(prodF==='light')return lightView();
 var f=PF.filter(function(x){return x[0]===prodF})[0];if(!f){prodF='';return prodHome()}
 if(prodK==='exp')prodK='sell';
 var D=prodDate||iso(),mp=Y+'-'+String(M+1).padStart(2,'0'),sell=prodK==='sell';
 var list=(S.prod||[]).filter(function(x){return x.f===prodF&&x.kind!=='exp'&&x.date===D}).sort(newest),yr=monthRows(prodF);
-var form=sell?'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+esc(draft.s||'')+'" placeholder="0"><label>লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">':'<label>ক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'">';
-return '<div class="seg"><button data-pb="1">‹ পন্য</button></div>'+monthBar()+'<div class="card"><h2>মাসিক হিসাব</h2>'+pCards(pSum(prodF,mp))+'</div>'+
+var pq='<label>কয় পিস</label><input type="number" inputmode="numeric" data-lf="pn_q" value="'+esc(draft.pn_q||'')+'" placeholder="0">';
+var form=pq+(sell?'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+esc(draft.s||'')+'" placeholder="0"><label>লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">':'<label>ক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'">');
+return '<div class="seg"><button data-pb="1">‹ পন্য</button></div>'+pnCards()+
 prodDateBar(D)+
 '<div class="card"><div class="seg"><button data-pk="sell" class="'+(sell?'on':'')+'">💰 বিক্রয়</button><button data-pk="buy" class="'+(sell?'':'on')+'">🛒 ক্রয়</button></div>'+form+'<button class="add" id="addbtn">'+(sell?'বিক্রয় ও লাভ যোগ করুন':'ক্রয় যোগ করুন')+'</button></div>'+
 '<div class="card"><h2>এই দিনের তালিকা</h2>'+(list.length?list.map(prodRow).join(''):'<div class="empty">কিছু নেই</div>')+'</div>'+
@@ -593,8 +616,9 @@ var d=prodDate||iso(),ne=$('#n'),n=ne?ne.value.trim():'',a=parseFloat($('#a').va
 var k=prodF?prodK:'exp';
 if(k==='sell'){sv=parseFloat($('#s').value);if(!(sv>0)){alert('বিক্রয়ের পরিমাণ দিন');return}if(isNaN(a)){alert('লাভের পরিমাণ দিন');return}}
 else if(!(a>0)){alert(k==='exp'?'খরচের পরিমাণ দিন':'ক্রয়ের পরিমাণ দিন');return}
+var q=0;if(prodF==='pani'){q=Number(draft.pn_q);if(!(q>0)||q%1!==0){alert('কয় পিস, সঠিক সংখ্যা দিন');return}}
 if(!Array.isArray(S.prod))S.prod=[];
-S.prod.push({id:Date.now(),f:prodF||'common',kind:k,date:d,sale:k==='sell'?sv:0,amt:a,note:n});
+S.prod.push({id:Date.now(),f:prodF||'common',kind:k,date:d,sale:k==='sell'?sv:0,amt:a,note:n,qty:q});if(k==='buy')pnI=null;
 var p=d.split('-');Y=+p[0];M=+p[1]-1;save();draft={};render()}
 function addOp(){
 var d=$('#d').value||iso(),ot=opSel==='ot',a,s=0,r=0;
@@ -1086,7 +1110,19 @@ render();
     }
     var B = function (kind, k, name, amt) { baki.push({ id: id++, kind: kind, date: day(k), name: name, amt: amt }); };
     B("gave", 5, "রহিম", 5000); B("got", 2, "রহিম", 2000); B("gave", 4, "করিম", 3500); B("took", 3, "সালমা ইলেকট্রনিক্স", 1500);
-    return { tx: tx, baki: baki, profile: { name: "ডেমো", shop: "MS ELECTRIC", phone: "" } };
+    var prod = [], cash = [], namaz = [];
+    var A = function (o) { o.id = id++; prod.push(o); return o.id; };
+    /* পানি: ১ম কেনা ৩৫ পিস শেষ, ২য় কেনা ৫০ পিসের ৪৩ বিক্রি, স্টক ৭ */
+    var W = function (kind, k, qty, sale, amt) { A({ f: "pani", kind: kind, date: day(k), qty: qty, sale: sale, amt: amt, note: "" }); };
+    W("buy", 9, 35, 0, 1575); W("sell", 7, 20, 1200, 300); W("sell", 5, 15, 1050, 375); W("buy", 4, 50, 0, 2250); W("sell", 2, 30, 1900, 550); W("sell", 0, 13, 850, 265);
+    var o1 = A({ f: "light", kind: "order", date: day(3), name: "ভাই ভাই স্টোর", area: "বাজার রোড", phone: "", note: "", qty: 20, rate: 120, cost: 90 });
+    A({ f: "light", kind: "dlv", oid: o1, date: day(1), qty: 12, sale: 1440, amt: 360 }); A({ f: "light", kind: "pay", oid: o1, date: day(1), tk: 1000 });
+    A({ f: "light", kind: "visit", date: day(0), name: "মায়ের দোয়া স্টোর", area: "স্টেশন রোড", phone: "", note: "পরের সপ্তাহে নেবে" });
+    A({ f: "light", kind: "route", day: ltToday(), area: "বাজার রোড, স্টেশন রোড", date: day(0) });
+    A({ f: "common", kind: "exp", date: day(0), sale: 0, amt: 150, note: "ভ্যান ভাড়া" });
+    [["count", 3, 5000, ""], ["in", 2, 1800, "দোকান বিক্রি"], ["out", 1, 600, "মালামাল"], ["in", 0, 2400, "দোকান বিক্রি"], ["out", 0, 300, "চা-নাস্তা"]].forEach(function (c) { cash.push({ id: id++, kind: c[0], date: day(c[1]), amt: c[2], note: c[3] }); });
+    [[0, [1, 1, 0, 0, 0], 1, 0], [1, [1, 1, 1, 1, 1], 1, 1], [2, [1, 0, 1, 1, 1], 0, 1], [3, [1, 1, 1, 1, 0], 1, 1]].forEach(function (n) { var d = shiftDay(iso(), -n[0]); namaz.push({ id: "n" + d, date: d, w: n[1], ist: n[2], dur: n[3], at: 1 }); });
+    return { prod: prod, cash: cash, namaz: namaz, tx: tx, baki: baki, profile: { name: "ডেমো", shop: "MS ELECTRIC", phone: "" } };
   }
   function enterDemo() {
     DEMO = true;
