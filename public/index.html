@@ -493,7 +493,7 @@ var PF=[['pani','পানি','💧'],['light','লাইট','💡']],prodF=''
 function pSum(f,pre){var b=0,s=0,p=0,e=0;(S.prod||[]).forEach(function(x){if((f&&x.f!==f)||String(x.date).indexOf(pre)!==0)return;if(x.kind==='buy')b+=+x.amt||0;else if(x.kind==='exp')e+=+x.amt||0;else{s+=+x.sale||0;p+=+x.amt||0}});return{b:b,s:s,p:p,e:e}}
 function pCell(n,v,c,full){return '<div class="st"'+(full?' style="grid-column:1/-1"':'')+'><span>'+n+'</span><b class="'+c+'">'+tk(v)+'</b></div>'}
 function pCards(t,nb){return '<div class="grid">'+pCell('বিক্রয়',t.s,'pk')+(nb?'':pCell('ক্রয়',t.b,'r'))+pCell('লাভ',t.p,t.p<0?'r':'g',!nb)+'</div>'}
-function prodRow(x){var del='<button class="del" data-del="p" data-id="'+x.id+'">🗑</button>';if(x.kind==='exp')return '<div class="row"><div><b class="r">💸 খরচ '+tk(x.amt)+'</b><small>'+esc(x.note||'')+'</small></div>'+del+'</div>';var b=x.kind==='buy';return '<div class="row"><div><b class="'+(b?'r':'g')+'">'+(b?'🛒 ক্রয় '+tk(x.amt):'💰 বিক্রয় '+tk(x.sale))+'</b><small>'+(b?'':'লাভ '+tk(x.amt))+(x.note?(b?'':' · ')+esc(x.note):'')+'</small></div>'+del+'</div>'}
+function prodRow(x){var del='<button class="del" data-del="p" data-id="'+x.id+'">🗑</button>';if(x.kind==='exp')return '<div class="row"><div><b class="r">💸 খরচ '+tk(x.amt)+'</b><small>'+esc(x.note||'')+'</small></div>'+del+'</div>';var b=x.kind==='buy';return '<div class="row"><div><b class="'+(b?'r':'g')+'">'+(b?'🛒 ক্রয় '+tk(x.amt):'💰 বিক্রয় '+tk(x.sale))+'</b><small>'+(b?'':(x.f==='pani'&&x.qty>0?bn(x.qty)+' পিস · ':'')+'লাভ '+tk(x.amt))+(x.note?(b?'':' · ')+esc(x.note):'')+'</small></div>'+del+'</div>'}
 /* পন্য হোম: সব পন্যের হিসাব, খরচ মোট লাভ থেকে বাদ */
 function pAll(title,pre){var t=pSum('',pre);
 return '<div class="card"><h2>'+title+'</h2>'+'<div class="grid">'+pCell('মোট বিক্রয়',t.s,'pk')+pCell('মোট ক্রয়',t.b,'r')+pCell('মোট লাভ',t.p,t.p<0?'r':'g')+pCell('মোট খরচ',t.e,'r')+pCell('খরচ বাদে লাভ',t.p-t.e,t.p<t.e?'r':'g',1)+'</div></div>'}
@@ -729,7 +729,7 @@ var D=prodDate||iso(),mp=Y+'-'+String(M+1).padStart(2,'0'),sell=prodK==='sell';
 var list=(S.prod||[]).filter(function(x){return x.f===prodF&&x.kind!=='exp'&&x.date===D}).sort(newest),yr=monthRows(prodF);
 var num=function(id,label,val){return '<label>'+label+'</label><input type="number" inputmode="decimal" data-lf="'+id+'" value="'+esc(val)+'" placeholder="0">'},pv=function(k,d){return draft[k]!==undefined?draft[k]:d};
 var tot=(Number(draft.pn_q)||0)*(Number(draft.pn_r)||0);
-var form=sell?num('pn_q','কয় পিস',pv('pn_q','1'))+'<label>বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+esc(draft.s||'')+'" placeholder="0"><label>লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">'
+var form=sell?num('pn_q','কয় পিস',pv('pn_q','1'))+'<label>'+(prodF==='pani'?'প্রতি পিস ':'')+'বিক্রয় (টাকা)</label><input type="number" inputmode="decimal" id="s" value="'+esc(draft.s||'')+'" placeholder="0"><label>'+(prodF==='pani'?'প্রতি পিস ':'')+'লাভ (টাকা)</label><input type="number" inputmode="decimal" id="a" value="'+esc(draft.a||'')+'" placeholder="0">'
 :num('pn_q','কয় পিস কিনলেন',pv('pn_q',''))+num('pn_r','প্রতি পিস দাম (টাকা)',pv('pn_r',''))+'<label>মোট দাম (নিজে হিসাব হবে)</label><input type="number" id="a" readonly value="'+(tot||'')+'" placeholder="0"><label>বিবরণ (ঐচ্ছিক)</label><input id="n" value="'+esc(draft.n||'')+'">';
 return '<div class="seg"><button data-pb="1">‹ পন্য</button></div>'+pnCards()+
 prodDateBar(D)+
@@ -745,7 +745,7 @@ else if(!(a>0)){alert(k==='exp'?'খরচের পরিমাণ দিন':'
 var q=0;if(prodF==='pani'){q=Number(draft.pn_q)||(k==='sell'&&!draft.pn_q?1:k==='buy'&&!draft.pn_q?pnNote(n):0);if(!(q>0)||q%1!==0){alert('কয় পিস, সঠিক সংখ্যা দিন');return}}
 if(prodF==='pani'&&k==='buy'&&!n)n=q+' × '+Number(draft.pn_r);
 if(!Array.isArray(S.prod))S.prod=[];
-S.prod.push({id:Date.now(),f:prodF||'common',kind:k,date:d,sale:k==='sell'?sv:0,amt:a,note:n,qty:q});if(k==='buy')pnI=null;
+var each=prodF==='pani'&&k==='sell';if(each&&q>500){alert('একবারে সর্বোচ্চ ৫০০ পিস');return}var now=Date.now();for(var j=0;j<(each?q:1);j++)S.prod.push({id:now+j,f:prodF||'common',kind:k,date:d,sale:k==='sell'?sv:0,amt:a,note:n,qty:each?1:q});if(k==='buy')pnI=null;
 var p=d.split('-');Y=+p[0];M=+p[1]-1;save();draft={};render()}
 function addOp(){
 var d=$('#d').value||iso(),ot=opSel==='ot',a,s=0,r=0;
