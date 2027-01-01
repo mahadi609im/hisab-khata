@@ -256,7 +256,7 @@ a.querySelectorAll('[data-wq]').forEach(function(b){b.onclick=function(){var D=n
 a.querySelectorAll('[data-ns]').forEach(function(b){b.onclick=function(){nzDate=shiftDay(nzDate||iso(),+b.dataset.ns);var p=nzDate.split('-');Y=+p[0];M=+p[1]-1;render()}});
 a.querySelectorAll('[data-nd]').forEach(function(b){b.onclick=function(){nzDate=b.dataset.nd;render();scrollTo(0,0)}});
 var e=a.querySelector('#nzd');if(e)e.onchange=function(){if(e.value){nzDate=e.value;var p=nzDate.split('-');Y=+p[0];M=+p[1]-1;render()}}}
-function keep(){['d','s','a','n','z','r'].forEach(function(i){var e=$('#'+i);if(e)draft[i]=e.value})}
+function keep(){['d','s','a','n','z','r','ph'].forEach(function(i){var e=$('#'+i);if(e)draft[i]=e.value})}
 var homeDate='';
 function calGrid(sel){var pre=Y+'-'+String(M+1).padStart(2,'0')+'-',day={},i;
 S.tx.forEach(function(t){if(!DAYT[t.type]||t.date.indexOf(pre)!==0)return;var d=+t.date.slice(8),q=day[d]||(day[d]={p:0,e:0});if(t.kind==='profit')q.p+=+t.amt||0;else q.e+=+t.amt||0});
@@ -331,7 +331,7 @@ v.querySelector('button').onclick=function(){v.remove()};document.body.appendChi
 var bm=iso().slice(0,7);
 function monthNav(){return '<div class="mn"><button data-bm="-1">‹</button><b>'+MN[+bm.slice(5)-1]+' '+bm.slice(0,4)+'</b><button data-bm="1">›</button></div>'}
 function dueN(){var m=balances('n'),T=0;var L=Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001}).sort(function(a,b){return m[a]-m[b]}).map(function(k){var v=m[k];if(v<0)T-=v;
-return '<div class="row"><b>'+esc(k)+'</b><b class="'+(v<0?'r':'g')+'">'+(v<0?'দেবো ':'বেশি দিয়েছি ')+tk(Math.abs(v))+'</b></div>'}).join('');
+return '<div class="row"><div><b>'+esc(k)+'</b>'+phTag(k)+'</div><b class="'+(v<0?'r':'g')+'">'+(v<0?'দেবো ':'বেশি দিয়েছি ')+tk(Math.abs(v))+'</b></div>'}).join('');
 return '<div class="card" style="border-top:5px solid '+BC.n+'"><h2>কার কত বাকি (নিলাম)</h2>'+(L||'<div class="empty">কোনো বাকি নেই</div>')+'<div class="row"><b>মোট দেবো</b><b class="r">'+tk(T)+'</b></div></div>'}
 function monthSum(){var g={};bl('n').forEach(function(x){var mo=x.date.slice(0,7);if(mo>bm)return;var k=x.name.trim(),o=g[k]||(g[k]={old:0,took:0,paid:0,n:0}),a=+x.amt||0;
 if(mo<bm)o.old+=x.kind==='took'?a:-a;else{o[x.kind]+=a;o.n++}});
@@ -349,11 +349,20 @@ return '<div style="display:flex;align-items:center;gap:10px;border-top:1px soli
 function loadThumbs(root){root.querySelectorAll('[data-thumb]').forEach(function(im){var id=+im.dataset.thumb;memo('readonly',function(o){var q=o.get(id);q.done=function(d){if(!d)return;im.src=d;im.hidden=false;im.onclick=function(){showPhoto(id)};root.querySelector('[data-lab="'+id+'"]').textContent='🔄 বদলান'};return q})})}
 function balances(sec){var m={};bl(sec).forEach(function(x){var k=x.name.trim();var v=(x.kind==='gave'||x.kind==='paid')?x.amt:-x.amt;m[k]=(m[k]||0)+(+v)});return m}
 function bakiNames(m){var at={};bl().forEach(function(x){var k=x.name.trim();at[k]=Math.max(at[k]||0,x.id)});return Object.keys(m).filter(function(k){return Math.abs(m[k])>0.001}).sort(function(a,b){return at[b]-at[a]})}
+/* বাকির নামের ফোন নম্বর */
+function phoneOf(k){var o=(S.phones||{})[k];return o&&o.n||''}
+function setPhone(k,n){if(!S.phones)S.phones={};S.phones[k]={n:n.trim(),at:Date.now()}}
+function mergePh(a,b){var m=Object.assign({},a);Object.keys(b||{}).forEach(function(k){if(!m[k]||(b[k].at||0)>(m[k].at||0))m[k]=b[k]});return m}
+function phTag(k){var n=phoneOf(k);return n?'<small style="display:flex;align-items:center;gap:6px;margin-top:2px;font-weight:400">📞 '+esc(n)+'<button type="button" data-copy="'+esc(n)+'" style="font:inherit;border:1px solid #8886;border-radius:8px;background:none;color:inherit;padding:2px 8px">কপি</button></small>':''}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();
+var t=b.getAttribute('data-copy'),ok=function(){b.textContent='কপি হয়েছে ✓';setTimeout(function(){b.textContent='কপি'},1500)},
+old=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy')}catch(x){}a.remove();if(r)ok();else alert(t)};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()},true);
 function dueRow(k,v){
 var h=bl().filter(function(x){return x.name.trim()===k}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||b.id-a.id}).map(function(x){
 var up=(x.kind==='gave'||x.kind==='paid')===(v>0);
 return '<div><span>'+x.date+' · '+BK[x.kind]+'</span><b class="'+(up?'r':'g')+'">'+(up?'+ ':'− ')+tk(x.amt)+'</b></div>'}).join('');
-return '<details class="bh"><summary><b>'+esc(k)+' <small>▾</small></b><b class="'+(v>0?'g':'r')+'">'+(v>0?'পাবো ':'দেবো ')+tk(Math.abs(v))+'</b></summary><div class="bhl">'+h+'</div></details>'}
+return '<details class="bh"><summary><b>'+esc(k)+' <small>▾</small>'+phTag(k)+'</b><b class="'+(v>0?'g':'r')+'">'+(v>0?'পাবো ':'দেবো ')+tk(Math.abs(v))+'</b></summary><div class="bhl">'+h+'</div></details>'}
 function bakiRow(x){return '<div class="row"><div><b>'+esc(x.name)+'</b><small>'+BK[x.kind]+' · '+x.date+'</small></div><b>'+tk(x.amt)+'</b><button class="del" data-del="b" data-id="'+x.id+'">🗑</button></div>'}
 function bakiHist(){if(bsec==='n')return memoView();
 var m=balances(),names=bakiNames(m),list=bl().sort(newest),none='<div class="empty">কিছু নেই</div>';
@@ -366,7 +375,7 @@ var names=bakiNames(m);
 var list=bl().sort(function(a,b){return b.id-a.id}).slice(0,SHOW);
 return '<div class="card"><div class="grid"><div class="st"><span>আমি পাবো</span><b class="g">'+tk(get)+'</b></div><div class="st"><span>আমি দেবো</span><b class="r">'+tk(give)+'</b></div></div></div>'+bakiSeg()+
 '<div class="card"><div class="seg">'+(bsec==='d'?['gave','got']:['took','paid']).map(function(k){return '<button data-bk="'+k+'" class="'+(bkind===k?'on':'')+'">'+BK[k]+'</button>'}).join('')+'</div>'+
-'<label>তারিখ</label>'+dateInput('d',draft.d||(bsec==='n'&&bm!==iso().slice(0,7)?bm+'-01':iso()))+'<label>নাম</label><div class="zw"><input id="z" autocomplete="off" value="'+esc(draft.z||'')+'"><div class="zs" id="zs"></div></div><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
+'<label>তারিখ</label>'+dateInput('d',draft.d||(bsec==='n'&&bm!==iso().slice(0,7)?bm+'-01':iso()))+'<label>নাম</label><div class="zw"><input id="z" autocomplete="off" value="'+esc(draft.z||'')+'"><div class="zs" id="zs"></div></div><label>মোবাইল নম্বর (ঐচ্ছিক)</label><input type="tel" id="ph" autocomplete="off" value="'+esc(draft.ph||'')+'"><label>টাকা</label><input type="number" inputmode="decimal" id="a" value="'+(draft.a||'')+'">'+
 (bsec==='n'?'<label for="fph" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0;padding:10px 12px;border:1px dashed '+(pend?'#15803d':'#8888')+';border-radius:10px;font-size:14px;cursor:pointer"><span>'+(pend?'✅':'📷')+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(pend?esc(pend.name):'ছবি যোগ করুন')+'</span></label>':'')+'<button class="add" id="addbtn">যোগ করুন</button>'+(bsec==='n'?'<div class="seg" style="margin:12px 0 0"><button data-more="baki">🖼 বিল/মেমো দেখুন ও হিস্টরি</button></div>':'')+'</div>'+
 (bsec==='n'?monthSum():'<div class="card"><h2>কার কত বাকি</h2>'+(names.length?names.slice(0,SHOW).map(function(k){return dueRow(k,m[k])}).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব বাকি) ›</button></div></div>'+
 '<div class="card"><h2>সাম্প্রতিক লেনদেন</h2>'+(list.length?list.map(bakiRow).join(''):'<div class="empty">কিছু নেই</div>')+'<div class="seg" style="margin:12px 0 0"><button data-more="baki">আরও দেখুন (সব লেনদেন) ›</button></div></div>')}
@@ -742,7 +751,7 @@ function add(){
 if(tab==='cash')return saveCount();if(tab==='op')return addOp();if(tab==='shop')return addHouse();if(tab==='prod')return addProd();
 var d=$('#d').value||iso(),a=parseFloat($('#a').value);
 if(!(a>0)){alert('টাকার পরিমাণ দিন');return}
-if(tab==='baki'){var nm=$('#z').value.trim();if(!nm){alert('নাম দিন');return}S.baki.push({id:Date.now(),kind:bkind,date:d,name:nm,amt:a});if(bsec==='n')bm=d.slice(0,7);if(bsec==='n'&&pend){savePhoto(S.baki[S.baki.length-1].id,pend);pend=null}}
+if(tab==='baki'){var nm=$('#z').value.trim();if(!nm){alert('নাম দিন');return}S.baki.push({id:Date.now(),kind:bkind,date:d,name:nm,amt:a});var ph=$('#ph').value.trim();if(ph)setPhone(nm,ph);if(bsec==='n')bm=d.slice(0,7);if(bsec==='n'&&pend){savePhoto(S.baki[S.baki.length-1].id,pend);pend=null}}
 else{var s=$('#s');S.tx.push({id:Date.now(),type:tab,kind:tab==='minute'||mode.profit?'profit':'expense',date:d,sale:s?(parseFloat(s.value)||0):0,amt:a,note:''});var p=d.split('-');Y=+p[0];M=+p[1]-1}
 save();draft={};render()}
 function backup(){return JSON.stringify(S)}
@@ -966,7 +975,7 @@ render();
     try {
       var old = localStorage.getItem("msk");
       if (old) localStorage.setItem(PRE, old);
-      S = { tx: p.tx, baki: p.baki, profile: p.profile, prod: Array.isArray(p.prod) ? p.prod : [], namaz: Array.isArray(p.namaz) ? p.namaz : [], cash: Array.isArray(p.cash) ? p.cash : [], del: Object.assign({}, S.del, p.del) };
+      S = { tx: p.tx, baki: p.baki, profile: p.profile, prod: Array.isArray(p.prod) ? p.prod : [], namaz: Array.isArray(p.namaz) ? p.namaz : [], cash: Array.isArray(p.cash) ? p.cash : [], del: Object.assign({}, S.del, p.del), phones: mergePh(S.phones, p.phones) };
       if (!store()) return false;
       setMk({ mod: r.ts, sync: r.ts });
       redraw();
@@ -978,26 +987,30 @@ render();
     (a || []).concat(b || []).forEach(function (x) { if (x && x.date && (!m[x.date] || (x.at || 0) > (m[x.date].at || 0))) m[x.date] = x; });
     return Object.keys(m).map(function (k) { return m[k]; });
   }
+  /* same item on both sides: the later edit (r) wins; deleted items stay deleted */
   function union(a, b, del) {
-    var seen = {}, out = [];
+    var best = {}, ids = [];
     (a || []).concat(b || []).forEach(function (x) {
-      /* skip deleted items, unless restored from backup after the delete */
-      if (x && x.id != null && !seen[x.id] && !(del && del[x.id] > (x.r || 0))) { seen[x.id] = 1; out.push(x); }
+      if (!x || x.id == null) return;
+      var y = best[x.id];
+      if (!y) { best[x.id] = x; ids.push(x.id); }
+      else if ((x.r || 0) > (y.r || 0)) best[x.id] = x;
     });
-    return out;
+    /* skip deleted items, unless restored from backup or edited after the delete */
+    return ids.map(function (id) { return best[id]; }).filter(function (x) { return !(del && del[x.id] > (x.r || 0)); });
   }
   /* both this phone and Cloudflare changed since the last sync: keep everything from both */
   function merge(r) {
     try { var old = localStorage.getItem("msk"); if (old) localStorage.setItem(PRE, old); } catch (e) {}
     var del = Object.assign({}, r.payload.del, S.del), q = r.payload;
-    S = { tx: union(S.tx, q.tx, del), baki: union(S.baki, q.baki, del), profile: newer(S.profile, q.profile), prod: union(S.prod, q.prod, del), namaz: mergeNz(S.namaz, q.namaz), cash: union(S.cash, q.cash, del), del: del };
+    S = { tx: union(S.tx, q.tx, del), baki: union(S.baki, q.baki, del), profile: newer(S.profile, q.profile), prod: union(S.prod, q.prod, del), namaz: mergeNz(S.namaz, q.namaz), cash: union(S.cash, q.cash, del), del: del, phones: mergePh(S.phones, q.phones) };
     store();
     setMk({ mod: Date.now(), sync: r.ts });
     redraw();
   }
   function push(g) {
     var m = mk() || { mod: Date.now(), sync: 0 }, sent = m.mod || Date.now();
-    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki, profile: S.profile, prod: S.prod || [], namaz: S.namaz || [], cash: S.cash || [], del: S.del || {} } }, 15000).then(function (x) {
+    call({ op: "put", email: ACC, ts: sent, payload: { app: "hisab-khata", v: 1, tx: S.tx, baki: S.baki, profile: S.profile, prod: S.prod || [], namaz: S.namaz || [], cash: S.cash || [], del: S.del || {}, phones: S.phones || {} } }, 15000).then(function (x) {
       if (g !== gen) return;
       if (x.code === 409) { busy = false; setTimeout(sync, 500); return; }
       if (x.code === 403 || x.code === 404) { busy = false; return expired(); }
@@ -1060,6 +1073,11 @@ render();
     try { var m = mk() || { mod: 0, sync: 0 }; m.mod = Date.now(); setMk(m); if (ACC) later(); } catch (e) {}
     return r;
   };
+  /* another open tab saved: load it, so this tab does not write old data over it */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== "msk" || !e.newValue || DEMO || !ACC || localStorage.getItem(AK) !== ACC) return;
+    try { var p = JSON.parse(e.newValue); if (okp(p)) { S = p; if (!Array.isArray(S.prod)) S.prod = []; redraw(); } } catch (x) {}
+  });
   document.addEventListener("visibilitychange", function () { sync(); });
   window.addEventListener("online", function () { sync(); });
   setInterval(function () { var m = mk(); if (ACC && (!m || m.mod > m.sync)) sync(); }, 30000);
@@ -1270,6 +1288,7 @@ render();
     });
     if (Array.isArray(p.namaz)) S.namaz = mergeNz(S.namaz, p.namaz);
     S.profile = newer(S.profile, p.profile);
+    S.phones = mergePh(S.phones, p.phones);
     save(); closePanel(); redraw();
     alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে");
   }
