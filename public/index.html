@@ -363,18 +363,33 @@ var sec=function(n,sl,p){return '<div style="font-weight:700;color:var(--nv);mar
 return '<div class="card"><h2>'+title+'</h2>'+sec('🏪 দোকান বিক্রি',a,ap)+sec('📱 মোবাইল',b,bp)+
 totalCell(ap+bp)+'<div style="font-weight:700;color:var(--nv);margin-top:16px">💸 খরচের হিসাব</div>'+HC.map(function(n,i){return '<div class="row"><span>'+HI[i]+n+' খরচ</span><b class="r">'+tk(c[i])+'</b></div>'}).join('')+
 '<div class="row"><b>মোট খরচ</b><b class="r">'+tk(c[0]+c[1]+c[2]+c[3])+'</b></div>'+'</div>'}
-/* টাকার হিসাব: শুধু হাতে লেখা কেশ। বিক্রি/খরচ বা মোবাইলের লাভ যোগ হয় না। */
+/* টাকার হিসাব: আগের দিনের কেশ + আজকের দোকান বিক্রি - খরচ = থাকার কথা। হাতে গোনা কেশের সাথে মিলিয়ে কম/বেশি। মোবাইলের লাভ যোগ হয় না। */
 function shopSeg(){return '<div class="seg"><button data-go="shop" class="'+(tab==='shop'?'on':'')+'">🏪 দোকান বিক্রি</button><button data-go="cash" class="'+(tab==='cash'?'on':'')+'">💵 টাকার হিসাব</button></div>'}
 function cashCount(d){return (S.cash||[]).filter(function(x){return x.kind==='count'&&x.date===d}).sort(function(a,b){return b.id-a.id})[0]}
 function saveCount(){var t=$('#cnt').value.trim(),a=parseFloat(t);if(t&&!(a>=0)){alert('সঠিক টাকার পরিমাণ দিন');return}keep();
 S.cash=(S.cash||[]).filter(function(x){var old=x.kind==='count'&&x.date===dayDate;if(old)markDel(x.id);return !old});if(t)S.cash.push({id:Date.now(),kind:'count',date:dayDate,amt:a});save();render()}
 function countDays(){var o={};(S.cash||[]).forEach(function(x){if(x.kind==='count')o[x.date]=1});return Object.keys(o).sort().reverse()}
-function cashView(){var D=dayDate,c=cashCount(D),all=countDays(),prev=all.filter(function(d){return d<D})[0],diff=c&&prev?Math.round((c.amt-cashCount(prev).amt)*100)/100:0;
-var cmp=!c?'এই দিনের কেশ লেখা হয়নি':!prev?'আগের দিনের হিসাব নেই':diff?'আগের বারের থেকে '+tk(Math.abs(diff))+(diff<0?' কম':' বেশি'):'আগের বারের সমান';
-var hist=all.length?'<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">📜 হিস্ট্রি দেখুন</summary>'+all.slice(0,30).map(function(d){return '<div style="border-top:1px solid #8884;padding:10px 0;display:flex;justify-content:space-between;gap:10px"><b>'+fmtDate(d)+'</b><span>'+tk(cashCount(d).amt)+'</span></div>'}).join('')+'</details>':'';
+/* প্রথম গোনা দিন = শুরুর টাকা। পরের দিন শুরু হয় গোনা কেশ থেকে; গোনা না হলে থাকার কথা যত, তা থেকে। */
+function cashDays(){var m={},get=function(d){return m[d]||(m[d]={d:d,sale:0,ex:0})};
+S.tx.forEach(function(t){if(!DAYT[t.type])return;var o=get(t.date);if(t.kind==='profit')o.sale+=+t.sale||0;else o.ex+=+t.amt||0});
+countDays().forEach(function(d){get(d).c=+cashCount(d).amt||0});
+var r=function(v){return Math.round(v*100)/100},prev=null;
+return Object.keys(m).sort().map(function(d){var o=m[d];if(prev===null&&o.c===undefined)return null;
+if(prev===null){o.first=1;o.end=o.c}else{o.prev=prev;o.exp=r(prev+o.sale-o.ex);if(o.c!==undefined)o.diff=r(o.c-o.exp);o.end=o.c!==undefined?o.c:o.exp}prev=o.end;return o}).filter(Boolean)}
+function cashLine(n,v,c){return '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:6px"><span>'+n+'</span><span class="'+(c||'')+'">'+v+'</span></div>'}
+function cashBox(ic,n,v,col){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:12px;border-radius:12px;border:1px solid '+col+'55;border-left:6px solid '+col+';background:'+col+'1f"><b style="font-size:15px">'+ic+' '+n+'</b><b style="font-size:19px;color:'+col+';white-space:nowrap">'+v+'</b></div>'}
+function cashGap(g){return cashBox(g<0?'⚠️':'✅',g<0?'কম আছে':g>0?'বেশি আছে':'হিসাব মিলেছে',tk(Math.abs(g)),g<0?'#e0364f':'#12a05c')}
+function cashRows(o){if(o.first)return cashBox('💵','শুরুর টাকা',tk(o.c),'#4a67e0');
+return cashBox('📁','আগের দিনের কেশ',tk(o.prev),'#4a67e0')+cashBox('➕','আজকের বিক্রি',tk(o.sale),'#12a05c')+cashBox('➖','আজকের খরচ',tk(o.ex),'#e0364f')+cashBox('🧮','থাকার কথা',tk(o.exp),'#c28a22')+(o.c===undefined?cashBox('✍️','কেশ আছে','লেখা হয়নি','#888888'):cashBox('💵','কেশ আছে',tk(o.c),'#8b4fd0')+cashGap(o.diff))}
+function cashTop(o){if(!o)return '';var has=o.c!==undefined;return '<div class="st" style="text-align:center;margin-bottom:12px"><span>'+(has?'💵 কেশ আছে':'🧮 কেশ থাকার কথা (এখনো গোনা হয়নি)')+'</span><b class="pk" style="font-size:34px">'+tk(has?o.c:o.exp)+'</b></div>'}
+function cashView(){var D=dayDate,c=cashCount(D),all=cashDays(),o=all.filter(function(x){return x.d===D})[0],before=all.filter(function(x){return x.d<D}).pop();
+if(!o&&before)o={d:D,sale:0,ex:0,prev:before.end,exp:before.end};
+var total=Math.round(all.reduce(function(a,x){return x.d<=D?a+(x.diff||0):a},0)*100)/100;
+var hist=all.length?'<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">📜 হিস্ট্রি দেখুন</summary>'+all.slice().reverse().slice(0,30).map(function(x){return '<div style="border-top:1px solid #8884;padding:10px 0"><b>'+fmtDate(x.d)+'</b>'+cashRows(x)+'</div>'}).join('')+'</details>':'';
 return '<div class="seg"><button data-go="home">‹ হোম</button></div>'+shopSeg()+'<div class="mn dn"><button data-dd="-1">‹</button>'+dateInput('dd',D)+'<button data-dd="1">›</button></div>'+
-'<div class="card"><div class="st"><span>কেশ আছে</span><b class="pk">'+(c?tk(c.amt):'—')+'</b><small class="'+(diff<0?'r':'g')+'">'+cmp+'</small></div>'+hist+
-'<label>কেশ আছে (গুনে যত টাকা পেলেন)</label><input type="number" inputmode="decimal" id="cnt" value="'+(c?c.amt:'')+'" placeholder="0"><button class="add" id="cntbtn">কেশ আছে সেভ করুন</button></div>'}
+'<div class="card">'+cashTop(o)+(o?cashRows(o):'<p>প্রথম দিন আপনার হাতে থাকা টাকা লিখে সেভ করুন।</p>')+
+'<label>কেশ আছে (গুনে যত টাকা পেলেন)</label><input type="number" inputmode="decimal" id="cnt" value="'+(c?c.amt:'')+'" placeholder="0"><button class="add" id="cntbtn">কেশ আছে সেভ করুন</button>'+
+(o&&!o.first?'<div style="margin-top:12px">'+cashLine('এ পর্যন্ত মোট '+(total<0?'কম':total>0?'বেশি':'কম-বেশি'),tk(Math.abs(total)),total<0?'r':'g')+'</div>':'')+hist+'</div>'}
 function dayView(){
 var K=function(t){return t.type==='xbasha'||t.type==='house'?1:t.type==='xkisti'?2:t.type==='xother'?3:0};
 var D=dayDate,sale=0,pr=0,dc=[0,0,0,0],el=[];
@@ -455,6 +470,7 @@ function ltAct(id,kind,label,btn){var k='l_'+kind+id;return '<div style="display
 function ltOrder(o){var t=ltInfo(o),cell=function(n,v,c){return '<div style="display:flex;justify-content:space-between;margin-top:4px"><span>'+n+'</span><b class="'+(c||'')+'">'+v+'</b></div>'};
 return '<details data-lo="'+o.id+'" class="bh"'+(ltOpen[o.id]?' open':'')+'><summary><span><b>'+esc(o.name)+'</b><small style="display:block">'+fmtDate(o.date)+' · '+(o.qty?bn(o.qty)+' পিস':'পিস লেখা নেই')+(o.rate?' × '+tk(o.rate):'')+'</small></span><span style="text-align:right"><b class="'+(t.left?'r':'g')+'">'+(!o.qty?'পিস দিন':t.left?'দিতে বাকি '+bn(t.left):'সব দেওয়া')+'</b><small style="display:block">'+(!o.rate?'দাম লেখা নেই':t.due>0?'টাকা বাকি '+tk(t.due):'টাকা পরিশোধ ✅')+'</small></span></summary><div style="padding-bottom:12px">'+
 (o.area||o.addr?'<div>📍 '+esc([o.area,o.addr].filter(Boolean).join(', '))+'</div>':'')+(o.note?'<div>📝 '+esc(o.note)+'</div>':'')+'<button data-le="'+o.id+'" style="margin-top:6px;border:0;background:none;color:var(--nv);font:inherit">✏️ অর্ডার ঠিক করুন</button>'+(o.phone?'<div>📞 <a href="tel:'+esc(o.phone.replace(/[^0-9+]/g,''))+'">'+esc(o.phone)+'</a></div>':'')+
+cell('কেনা দাম (প্রতি পিস)',o.cost===''||o.cost==null?'লেখা নেই':tk(o.cost))+cell('বেচা দাম (প্রতি পিস)',o.rate?tk(o.rate):'লেখা নেই')+
 cell('অর্ডার',bn(o.qty)+' পিস · '+tk(t.total))+cell('দিলাম',bn(t.dl)+' পিস','g')+cell('দিতে বাকি',bn(t.left)+' পিস',t.left?'r':'')+cell('টাকা পেলাম',tk(t.paid),'g')+cell(t.due<0?'বেশি পেয়েছি':'টাকা বাকি',tk(Math.abs(t.due)),t.due>0?'r':'')+cell('নষ্ট বদল',bn(t.rep)+' পিস')+
 (t.left&&o.rate>0&&o.cost!==''?'<button class="add" data-lf2="'+o.id+'">✅ সব দিলাম ও টাকা পেলাম</button>':'')+(t.left?ltAct(o.id,'dlv','কয় পিস','💡 লাইট দিলাম'):'')+(t.due>0?ltAct(o.id,'pay','কত টাকা','💵 টাকা পেলাম'):'')+(t.dl?ltAct(o.id,'rep','কয় পিস','🔄 বদলে দিলাম'):'')+
 t.list.map(function(x){return ltLine(x)}).join('')+'<button data-lx="'+o.id+'" style="margin-top:8px;border:0;background:none;color:var(--r);font:inherit">🗑 পুরো অর্ডার মুছুন</button></div></details>'}
@@ -507,12 +523,15 @@ a.querySelectorAll('[data-lg]').forEach(function(b){b.onclick=function(){var id=
 function ltDoneSum(done){if(!done.length)return '';var s=0,b=0,p=0,miss=0;
 done.forEach(function(o){var sale=o.qty*o.rate;s+=sale;if(o.cost===''||o.cost==null){miss++;return}var buy=o.qty*o.cost;b+=buy;p+=sale-buy});
 var r=function(v){return Math.round(v*100)/100};
-return '<div class="card"><h2>শেষ হওয়া অর্ডারের হিসাব</h2><div class="grid">'+pCell('মোট বিক্রয়',r(s),'pk')+pCell('মোট কেনা দাম',r(b),'r')+pCell('মোট লাভ',r(p),p<0?'r':'g',1)+'</div>'+(miss?'<small class="r" style="display:block;margin-top:8px">'+bn(miss)+'টি অর্ডারে কেনা দাম লেখা নেই, তাই সেগুলোর লাভ ধরা হয়নি</small>':'')+'</div>'}
+var line=function(l,v,c){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0"><span>'+l+':</span><b class="'+c+'">'+tk(r(v))+'</b></div>'};
+return '<div style="margin-top:12px;border-top:2px solid var(--bd);padding-top:8px">'+line('মোট কেনা',b,'r')+line('মোট বিক্রয়',s,'pk')+line(p<0?'ক্ষতি':'লাভ',Math.abs(p),p<0?'r':'g')+(miss?'<small class="r" style="display:block;margin-top:8px">'+bn(miss)+'টি অর্ডারে কেনা দাম লেখা নেই, তাই সেগুলোর লাভ ধরা হয়নি</small>':'')+'</div>'}
+function ltDaySale(D){var t=pSum('light',D);if(!t.s)return '';var w=D===iso()?'আজ':'এই দিনে';
+return '<div style="margin-top:10px;border-top:2px solid var(--bd);padding-top:8px"><div class="row"><span>'+w+' বিক্রয়</span><b class="pk">'+tk(t.s)+'</b></div><div class="row"><span>'+w+(t.p<0?' ক্ষতি':' লাভ')+'</span><b class="'+(t.p<0?'r':'g')+'">'+tk(Math.abs(t.p))+'</b></div></div>'}
 function lightView(){
 var D=prodDate||iso(),mp=Y+'-'+String(M+1).padStart(2,'0'),all=ltAll(),yr=monthRows('light'),names={},open=[],done=[],left=0,due=0,rep=0,shops={};
 all.filter(function(x){return x.kind==='order'}).sort(newest).forEach(function(o){var t=ltInfo(o);names[o.id]=o.name;left+=t.left;due+=Math.max(0,t.due);rep+=t.rep;if(t.rep)shops[o.name]=(shops[o.name]||0)+t.rep;(t.done?done:open).push(o)});
 var lastCost=all.filter(function(x){return x.kind==='order'}).sort(function(a,b){return b.id-a.id})[0];
-var day=all.filter(function(x){return x.date===D&&x.kind!=='route'}).sort(newest),none='<div class="empty">কিছু নেই</div>';
+var day=all.filter(function(x){return x.date===D&&x.kind!=='route'&&x.kind!=='visit'}).sort(newest),none='<div class="empty">কিছু নেই</div>';
 var ed=draft.l_edit;
 var form=ltK==='order'?ltIn('l_name','দোকানের নাম *','text')+ltIn('l_area','এলাকা','text')+ltIn('l_phone','মোবাইল নম্বর','tel')+ltIn('l_qty','কয় পিস','number')+ltIn('l_rate','প্রতি পিস বিক্রয় দাম (টাকা)','number')+ltIn('l_cost','প্রতি পিস কেনা দাম (টাকা)','number',ed||!lastCost?'':lastCost.cost)+ltIn('l_note','নোট (ঠিকানা ইত্যাদি)','text')+'<button class="add" data-la="order">'+(ed?'অর্ডার সেভ করুন':'অর্ডার যোগ করুন')+'</button>'+(ed?'<button data-lc="1" style="display:block;margin:10px auto 0;border:0;background:none;color:var(--mu);font:inherit">বাতিল</button>':'')
 :ltIn('l_name','দোকানের নাম *','text')+ltIn('l_area','এলাকা','text')+ltIn('l_phone','মোবাইল নম্বর','tel')+ltIn('l_note','নোট (ঠিকানা, কী বলল)','text')+'<button class="add" data-la="visit">ভিজিট যোগ করুন</button>';
@@ -520,12 +539,16 @@ var counts=function(k){return bn(day.reduce(function(a,x){return x.kind===k?a+(+
 var top='<div class="seg"><button data-pb="1">‹ পন্য</button></div><div class="seg"><button data-lm="order" class="'+(ltPage==='order'?'on':'')+'">📝 অর্ডার</button><button data-lm="route" class="'+(ltPage==='route'?'on':'')+'">🗺️ রুট</button></div>';
 if(ltPage==='route')return top+ltRoute();
 var tp=ltPlan(ltToday());
+if(ltK==='visit'){var vs=all.filter(function(x){return x.kind==='visit'}).sort(newest);
+return top+(tp?'<div class="seg"><button data-lm="route">📍 আজ যাবেন: '+esc(tp)+' ›</button></div>':'')+
+prodDateBar(D)+'<div class="card"><div class="seg"><button data-lk="order">📝 নতুন অর্ডার</button><button data-lk="visit" class="on">🎯 সম্ভাব্য ক্রেতা</button></div>'+form+'</div>'+
+'<div class="card"><h2>সম্ভাব্য ক্রেতার তালিকা ('+bn(vs.length)+' জন)</h2>'+(vs.length?vs.map(ltVisit).join(''):none)+'</div>'}
 return top+(tp?'<div class="seg"><button data-lm="route">📍 আজ যাবেন: '+esc(tp)+' ›</button></div>':'')+
 prodDateBar(D)+'<div class="card"><div class="seg"><button data-lk="order" class="'+(ltK==='order'?'on':'')+'">📝 নতুন অর্ডার</button><button data-lk="visit" class="'+(ltK==='visit'?'on':'')+'">🎯 সম্ভাব্য ক্রেতা</button></div>'+form+'</div>'+
 (open.length||done.length?'<div class="card"><h2>সব অর্ডারের অবস্থা</h2><div class="grid"><div class="st"><span>দিতে বাকি</span><b class="r">'+bn(left)+' পিস</b></div><div class="st"><span>টাকা বাকি</span><b class="r">'+tk(due)+'</b></div><div class="st" style="grid-column:1/-1"><span>মোট নষ্ট বদল</span><b class="pk">'+bn(rep)+' পিস</b></div></div>'+Object.keys(shops).map(function(k){return '<div class="row"><span>🔄 '+esc(k)+'</span><b>'+bn(shops[k])+' পিস</b></div>'}).join('')+'</div>':'')+
 '<div class="card"><h2>চলমান অর্ডার</h2><small style="display:block;color:var(--mu)">দোকানে চাপ দিন। দেওয়া বা টাকা পাওয়া ওপরের তারিখে লেখা হবে।</small>'+(open.length?open.map(ltOrder).join(''):none)+'</div>'+
-(done.length?'<details class="card" data-lo="done"'+(ltOpen.done?' open':'')+'><summary style="font-weight:700;color:var(--nv)">✅ শেষ হওয়া অর্ডার ('+bn(done.length)+'টি)</summary>'+done.map(ltOrder).join('')+'</details>':'')+ltDoneSum(done)+
-'<div class="card"><h2>এই দিনের তালিকা</h2>'+(day.length?day.map(function(x){if(x.kind==='order')return '<div class="row"><div><b>📝 অর্ডার'+(x.qty?' '+bn(x.qty)+' পিস':'')+(x.rate?' × '+tk(x.rate):'')+'</b><small>'+esc(x.name)+(x.note?' · '+esc(x.note):'')+'</small></div></div>';if(x.kind==='visit')return ltVisit(x);return x.oid?ltLine(x,names[x.oid]):prodRow(x)}).join('')+'<div style="margin-top:16px;font-weight:700;color:var(--nv)">'+(D===iso()?'আজকের হিসাব':fmtDate(D)+' এর হিসাব')+'</div>'+pCards(pSum('light',D),1)+'<div class="row"><span>অর্ডার নিলাম</span><b>'+counts('order')+'</b></div><div class="row"><span>লাইট দিলাম</span><b>'+counts('dlv')+'</b></div></div>':none)+'</div>'+
+(done.length?'<details class="card" data-lo="done"'+(ltOpen.done?' open':'')+'><summary style="font-weight:700;color:var(--nv)">✅ শেষ হওয়া অর্ডার ('+bn(done.length)+'টি)</summary>'+done.map(ltOrder).join('')+ltDoneSum(done)+'</details>':'')+
+'<div class="card"><h2>এই দিনের তালিকা</h2>'+(day.length?day.map(function(x){if(x.kind==='order')return '<div class="row"><div><b>📝 অর্ডার'+(x.qty?' '+bn(x.qty)+' পিস':'')+'</b><small>'+esc(x.name)+(x.cost===''||x.cost==null?'':' · কেনা '+tk(x.cost))+(x.rate?' · বেচা '+tk(x.rate):'')+(x.note?' · '+esc(x.note):'')+'</small></div></div>';if(x.kind==='visit')return ltVisit(x);return x.oid?ltLine(x,names[x.oid]):prodRow(x)}).join('')+'<div style="margin-top:16px;font-weight:700;color:var(--nv)">'+(D===iso()?'আজকের হিসাব':fmtDate(D)+' এর হিসাব')+'</div>'+'<div class="row"><span>অর্ডার নিলাম</span><b>'+counts('order')+'</b></div><div class="row"><span>লাইট দিলাম</span><b>'+counts('dlv')+'</b></div><div class="row"><span>টাকা পেলাম</span><b>'+tk(day.reduce(function(a,x){return x.kind==='pay'?a+(+x.tk||0):a},0))+'</b></div>'+ltDaySale(D)+'</div>':none)+'</div>'+
 monthBar()+'<div class="card"><h2>মাসিক হিসাব</h2>'+pCards(pSum('light',mp),1)+'</div>'+
 yearBar()+'<div class="card"><h2>বার্ষিক হিসাব</h2>'+pCards(pSum('light',''+Y),1)+(yr?'<div style="margin-top:8px">'+yr+'</div>':'')+'</div>'}
 function ltAdd(kind,oid){
