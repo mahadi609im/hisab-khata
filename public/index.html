@@ -406,7 +406,7 @@ function mbProfit(pre){return S.tx.reduce(function(a,x){return !DAYT[x.type]&&x.
 function mbCell(v,full){return '<div class="st"'+(full?' style="margin-top:12px"':'')+'><span>মোবাইল</span><b class="g">'+tk(v)+'</b></div>'}
 function totalCell(v){return '<div class="st" style="margin-top:12px"><span>মোট লাভ</span><b class="g">'+tk(v)+'</b></div>'}
 function topTotal(){var pre=Y+'-'+String(M+1).padStart(2,'0')+'-',s=0,p=0,e=0;
-S.tx.forEach(function(t){if(String(t.date).indexOf(pre)!==0)return;if(t.kind==='profit'){s+=+t.sale||0;p+=+t.amt||0}else if(t.kind==='expense')e+=+t.amt||0});
+S.tx.forEach(function(t){if(String(t.date).indexOf(pre)!==0)return;if(t.kind==='profit'){if(DAYT[t.type])s+=+t.sale||0;p+=+t.amt||0}else if(t.kind==='expense'&&DAYT[t.type])e+=+t.amt||0});
 return '<div class="card"><h2>'+MN[M]+' '+bn(Y).replace(/,/g,'')+' এর মোট হিসাব</h2><div class="grid"><div class="st"><span>মোট বিক্রয়</span><b class="pk">'+tk(s)+'</b></div><div class="st"><span>মোট লাভ</span><b class="g">'+tk(p)+'</b></div><div class="st" style="grid-column:1/-1"><span>মোট খরচ</span><b class="r">'+tk(e)+'</b></div></div></div>'}
 /* হোম পেজ: দোকান, মোবাইল, খরচ, তারপর মোট লাভ */
 function homeSum(title,pre){var a=0,ap=0,b=0,bp=0,c=[0,0,0,0];
