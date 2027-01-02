@@ -463,15 +463,16 @@ S.tx.forEach(function(t){if(!DAYT[t.type])return;var o=get(t.date);if(t.kind==='
 countDays().forEach(function(d){get(d).c=+cashCount(d).amt||0});
 var r=function(v){return Math.round(v*100)/100},prev=null;
 return Object.keys(m).sort().map(function(d){var o=m[d];if(prev===null&&o.c===undefined)return null;
-if(prev===null){o.first=1;o.end=o.c}else{o.prev=prev;o.exp=r(prev+o.sale+(o.ag||0)+(o.mc||0)-o.ex);if(o.c!==undefined)o.diff=r(o.c-o.exp);o.end=o.c!==undefined?o.c:o.exp}prev=o.end;return o}).filter(Boolean)}
+if(o.c!==undefined)o.t=Math.round((o.c+(o.mc||0))*100)/100;
+if(prev===null){o.first=1;o.end=o.t}else{o.prev=prev;o.exp=r(prev+o.sale+(o.ag||0)-o.ex);if(o.c!==undefined)o.diff=r(o.t-o.exp);o.end=o.c!==undefined?o.t:o.exp}prev=o.end;return o}).filter(Boolean)}
 function cashLine(n,v,c){return '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:6px"><span>'+n+'</span><span class="'+(c||'')+'">'+v+'</span></div>'}
 function cashBox(ic,n,v,col){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:12px;border-radius:12px;border:1px solid '+col+'55;border-left:6px solid '+col+';background:'+col+'1f"><b style="font-size:15px">'+ic+' '+n+'</b><b style="font-size:19px;color:'+col+';white-space:nowrap">'+v+'</b></div>'}
 function cashGap(g){return cashBox(g<0?'⚠️':'✅',g<0?'কম আছে':g>0?'বেশি আছে':'হিসাব মিলেছে',tk(Math.abs(g)),g<0?'#e0364f':'#12a05c')}
 function cashRows(o){var ag=o.ag?cashBox('🤝','এজেন্ট লাভ',tk(o.ag),'#0e8f9e'):'';
-if(o.mc)ag+=cashBox('📞','মিনিট কার্ড আছে',tk(o.mc),'#d2691e');
-if(o.first)return cashBox('💵','শুরুর টাকা',tk(o.c),'#4a67e0')+ag;
-return cashBox('📁','আগের দিনের কেশ',tk(o.prev),'#4a67e0')+cashBox('➕','আজকের বিক্রি',tk(o.sale),'#12a05c')+cashBox('➖','আজকের খরচ',tk(o.ex),'#e0364f')+ag+cashBox('🧮','থাকার কথা',tk(o.exp),'#c28a22')+(o.c===undefined?cashBox('✍️','কেশ আছে','লেখা হয়নি','#888888'):cashBox('💵','কেশ আছে',tk(o.c),'#8b4fd0')+cashGap(o.diff))}
-function cashTop(o){if(!o)return '';var has=o.c!==undefined;return '<div class="st" style="text-align:center;margin-bottom:12px"><span>'+(has?'💵 কেশ আছে':'🧮 কেশ থাকার কথা (এখনো গোনা হয়নি)')+'</span><b class="pk" style="font-size:34px">'+tk(has?o.c:o.exp)+'</b></div>'}
+var mc=o.mc?cashBox('📞','মিনিট কার্ড আছে',tk(o.mc),'#d2691e'):'',sum=o.mc&&o.c!==undefined?cashBox('➕','কেশ + মিনিট কার্ড',tk(o.t),'#8b4fd0'):'';
+if(o.first)return cashBox('💵','শুরুর টাকা',tk(o.c),'#4a67e0')+ag+mc+sum;
+return cashBox('📁','আগের দিনের কেশ',tk(o.prev),'#4a67e0')+cashBox('➕','আজকের বিক্রি',tk(o.sale),'#12a05c')+cashBox('➖','আজকের খরচ',tk(o.ex),'#e0364f')+ag+cashBox('🧮','থাকার কথা',tk(o.exp),'#c28a22')+(o.c===undefined?cashBox('✍️','কেশ আছে','লেখা হয়নি','#888888')+mc:cashBox('💵','কেশ আছে',tk(o.c),'#8b4fd0')+mc+sum+cashGap(o.diff))}
+function cashTop(o){if(!o)return '';var has=o.c!==undefined;return '<div class="st" style="text-align:center;margin-bottom:12px"><span>'+(has?(o.mc?'💵 কেশ + মিনিট কার্ড':'💵 কেশ আছে'):'🧮 কেশ থাকার কথা (এখনো গোনা হয়নি)')+'</span><b class="pk" style="font-size:34px">'+tk(has?o.t:o.exp)+'</b></div>'}
 function cashView(){var D=dayDate,c=cashCount(D),all=cashDays(),o=all.filter(function(x){return x.d===D})[0],before=all.filter(function(x){return x.d<D}).pop();
 if(!o&&before)o={d:D,sale:0,ex:0,prev:before.end,exp:before.end};
 var total=Math.round(all.reduce(function(a,x){return x.d<=D?a+(x.diff||0):a},0)*100)/100;
